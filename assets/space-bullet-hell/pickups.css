@@ -1,0 +1,47 @@
+.flight-pickup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+.flight-pickup button {
+  --pickup-ink: #ffe08e;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--pickup-ink);
+  border-radius: 50%;
+  color: var(--pickup-ink);
+  background: #25233e;
+  cursor: pointer;
+}
+.flight-pickup button[data-kind="wingman"] { --pickup-ink: #a8f0e0; }
+.flight-pickup button:is(:hover, :focus-visible) { background: #45395e; }
+.flight-pickup button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--pickup-ink);
+  color: #25233e;
+  font: 700 12px/17px system-ui, sans-serif;
+  text-align: center;
+}
+.flight-pickup button span {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  clip-path: polygon(50% 0%, 62% 34%, 100% 37%, 72% 59%, 81% 97%, 50% 76%, 19% 97%, 28% 59%, 0% 37%, 38% 34%);
+}
+.flight-pickup button[data-kind="wingman"] span {
+  clip-path: polygon(50% 0%, 62% 33%, 96% 70%, 96% 88%, 63% 75%, 53% 97%, 47% 97%, 37% 75%, 4% 88%, 4% 70%, 38% 33%);
+}
+.flight-pickup p { margin: 0; font-size: .86rem; }
+.flight-pickup [hidden] { display: none; }

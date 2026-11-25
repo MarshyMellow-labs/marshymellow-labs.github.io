@@ -935,6 +935,8 @@
   <link rel="stylesheet" href="theme.css?v=20260905-11">
   <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
   <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
+  <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -1015,7 +1017,7 @@
             <img class="section-title-image about-title-image" src="assets/about-title.png" alt="About" loading="lazy" decoding="async">
           </h2>
           <p>This is MarshyMellow's little corner of the internet: part VRChat scrapbook, part live status board, and part collection of increasingly questionable interactive experiments.</p>
-          <p>You can browse Marshy's pictures, see where Marshy is and how fast their heart is going, sign the TOS, play Snake or Dungeon, inspect the Valve Index eye-and-face-tracking setup, send live zaps through Marshy Zappy Zaps, or pay tribute to the paperwork department. New Marshy nonsense may appear whenever inspiration strikes.</p>
+          <p>You can browse Marshy's pictures, see where Marshy is and how fast their heart is going, sign the TOS, play Snake, Dungeon or Space Bullet Hell, inspect the Valve Index eye-and-face-tracking setup, send live zaps through Marshy Zappy Zaps, or pay tribute to the paperwork department. New Marshy nonsense may appear whenever inspiration strikes.</p>
           <div class="about-contact" aria-label="Contact">
             <strong>Discord</strong>
             <span>marshymellow</span>
@@ -1047,6 +1049,7 @@
       <div class="gallery-controls" id="gallery-controls" hidden>
         <button class="button secondary" type="button" id="gallery-more-button">Show all pictures</button>
       </div>
+      <div class="flight-pickup"><button type="button" data-flight-pickup="range-module" data-kind="range" aria-label="Collect scanner module" aria-pressed="false" hidden><span aria-hidden="true"></span></button><p role="status" hidden></p></div>
     </section>
 
     <section class="section sky" id="tos" aria-labelledby="tos-title">

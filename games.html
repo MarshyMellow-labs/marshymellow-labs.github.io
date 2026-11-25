@@ -11,11 +11,14 @@
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
   <link rel="stylesheet" href="games.css?v=20260907-1">
   <link rel="stylesheet" href="theme.css?v=20260905-11">
-  <link rel="stylesheet" href="game-refresh.css?v=20260907-2">
+  <link rel="stylesheet" href="game-refresh.css?v=20261125-1">
+  <link rel="stylesheet" href="assets/space-bullet-hell/game.css">
   <script src="site-state.js?v=20260905-1"></script>
   <script src="theme.js?v=20260905-12"></script>
   <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
   <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
+  <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
 </head>
 <body class="games-page">
   <header class="site-header">
@@ -40,7 +43,7 @@
     <header class="games-heading">
       <p class="games-eyebrow">Pick your distraction</p>
       <h1><img class="games-title-art" src="assets/games-title.png" alt="MarshyMellow Games" width="2172" height="724" fetchpriority="high"></h1>
-      <p>Choose a snack chase or a tiny pastel dungeon crawl.</p>
+      <p>Chase snacks, explore a tiny dungeon or defend Earth from an alien fleet.</p>
     </header>
 
     <div class="game-tabs" role="tablist" aria-label="Choose a game">
@@ -49,6 +52,9 @@
       </button>
       <button type="button" role="tab" id="dungeon-tab" aria-controls="dungeon-game-root" data-game-tab="dungeon">
         <img src="assets/dungeon-title.png" alt="Dungeon"><span>Dungeon · take your time</span>
+      </button>
+      <button type="button" role="tab" id="space-bullet-hell-tab" aria-controls="space-bullet-hell-game-root" data-game-tab="space-bullet-hell">
+        <img src="assets/space-bullet-hell/title.webp" alt="Space Bullet Hell" width="1300" height="179"><span>Space shooter · survive the fleet</span>
       </button>
     </div>
 
@@ -128,6 +134,7 @@
           <li><img class="dungeon-tile-art" src="assets/dungeon-blob.png" width="38" height="38" alt=""><span><strong>Blob</strong>Avoid it · contact costs 1 heart</span></li>
         </ul>
         <details><summary>How to move &amp; use hints</summary><p>Use arrow keys, WASD, swipe the board, or tap the direction buttons. Walls block movement. “Show route” draws a path to the exit, but watch for moving blobs along the way.</p></details>
+        <div class="flight-pickup"><button type="button" data-flight-pickup="wingman-relay" data-kind="wingman" aria-label="Collect wingman relay" aria-pressed="false" hidden><span aria-hidden="true"></span></button><p role="status" hidden></p></div>
       </aside>
 
       <section class="game-panel" aria-label="Marshy dungeon game">
@@ -185,6 +192,105 @@
         <p class="leaderboard-empty" id="dungeon-leaderboard-empty">No scores yet.</p>
       </section>
     </section>
+
+    <section id="space-bullet-hell-game-root" data-game-panel="space-bullet-hell" role="tabpanel" aria-labelledby="space-bullet-hell-tab" hidden>
+      <div class="invasion-layout">
+        <section class="invasion-arcade" id="alien-arcade" aria-label="Space Bullet Hell arcade">
+          <div id="flight-screen">
+            <div class="invasion-hud" aria-label="Run stats">
+              <span>Distance <strong id="run-distance">0 km</strong></span>
+              <span>Score <strong id="run-score">0</strong></span>
+              <span>Threat <strong id="run-threat">1</strong></span>
+              <span>Hull <strong id="run-hull">3/3</strong></span>
+              <span>Wingmen <strong id="run-fleet">2/15</strong></span>
+              <span>Weapon <strong id="run-weapon">Pulse</strong></span>
+              <button type="button" id="pause-run" disabled>Pause</button>
+            </div>
+            <div class="invasion-stage" id="alien-stage" tabindex="0" aria-label="Playfield. Move with arrows or W A S D, hold Space to fire or drag to steer and fire. Press P or Escape to pause.">
+              <canvas id="alien-field" width="640" height="650" aria-hidden="true"></canvas>
+              <div class="invasion-boss" id="boss-strip" hidden>
+                <span id="boss-name"></span>
+                <progress id="boss-health" aria-label="Boss armour"></progress>
+              </div>
+              <p class="invasion-notice" id="flight-notice" hidden></p>
+              <div class="invasion-overlay" id="alien-overlay">
+                <p id="run-message" tabindex="-1">Earth needs a defence fleet.</p>
+                <p class="flight-briefing" id="flight-briefing">Your wingmen take hits for your lead ship. Rescue more as you advance.</p>
+                <div class="invasion-actions">
+                  <button id="start-run" type="button" class="button" disabled>Launch patrol</button>
+                </div>
+              </div>
+            </div>
+            <p class="invasion-help"><span class="keyboard-help"><kbd>Arrows</kbd> or <kbd>WASD</kbd> to steer · <kbd>Space</kbd> to fire · <kbd>Shift</kbd> for precision · <kbd>P</kbd> to pause</span><span class="touch-help">Drag on the playfield to steer and fire. Use the Pause button above to take a break.</span></p>
+          </div>
+          <section class="results-screen" id="results-screen" aria-labelledby="results-title" hidden>
+            <h2 id="results-title" tabindex="-1">Run complete</h2>
+            <dl class="run-results" id="run-results" aria-label="Last run" hidden>
+              <div><dt>Distance</dt><dd id="result-distance"></dd></div>
+              <div><dt>Score</dt><dd id="result-score"></dd></div>
+              <div><dt>Personal best</dt><dd id="personal-best"></dd></div>
+            </dl>
+            <form id="score-form" hidden>
+              <label for="arcade-name">Arcade name</label>
+              <input id="arcade-name" name="arcadeName" placeholder="Your initials or alias" maxlength="20" required autocomplete="off">
+              <p>Arcade names and scores are public. The leaderboard keeps the highest score for each name.</p>
+              <button type="submit" class="button">Post score</button>
+            </form>
+            <p id="score-status" role="status" tabindex="-1"></p>
+            <div class="results-actions">
+              <button id="fly-again" type="button" class="button">Fly again</button>
+            </div>
+          </section>
+          <noscript><p class="invasion-help">Enable JavaScript to play Space Bullet Hell</p></noscript>
+        </section>
+
+        <aside class="invasion-sidebar" aria-label="Field guide and leaderboard">
+          <details class="invasion-panel invasion-guide">
+            <summary>Field guide <small>Wingmen, pickups and bosses</small></summary>
+            <p>Your bright mint ship leads the fleet. Blue ships are human wingmen, lavender ships are alien defectors, and red interceptors shoot down nearby enemy bullets. You start with two human wingmen and can recruit up to 15 allies. Red interceptors and alien defectors appear farther into the run.</p>
+            <p>The small ring on your lead ship marks its hitbox. Enemy shots pass through your wingmen. A hit on your lead ship costs one wingman, or one of your three hull points once you’re flying solo. Collisions can damage wingmen directly. A hit clears nearby enemy bullets and gives the ship two seconds of invulnerability.</p>
+            <p>When you collect a weapon, a wingman takes your previous one and fires it. Weapon pickups stay on the field while you fly solo. The first drop of each pickup type shows what it does.</p>
+            <dl>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="damage" aria-hidden="true"></canvas>Damage boost</dt><dd>Increase the fleet’s damage.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="health" aria-hidden="true"></canvas>Fleet repair</dt><dd>Restore 1 HP to every surviving ship, up to 3 HP each. Earn +100 points when the whole fleet is already at full health.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="pulse" aria-hidden="true"></canvas>Pulse</dt><dd>Fire a rapid stream of shots.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="spread" aria-hidden="true"></canvas>Spread</dt><dd>Fire three shots in a fan.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="lance" aria-hidden="true"></canvas>Lance</dt><dd>Pierce up to three enemies.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="shield" aria-hidden="true"></canvas>Fleet shield</dt><dd>Shield every friendly ship for four seconds. Extra pickups share the active timer.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="freeze" aria-hidden="true"></canvas>Time freeze</dt><dd>For four seconds, enemy ships, bullets and mines stop moving and spawning. Your fleet can keep steering and firing.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="nuke" aria-hidden="true"></canvas>Nuke</dt><dd>Clear bullets and mines across a wide blast around your lead ship. Heavily damages nearby fighters and chips away at flagships.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="human" aria-hidden="true"></canvas>Human wingman</dt><dd>Rescue a human wingman whose projectiles travel 50% faster.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="alien" aria-hidden="true"></canvas>Alien defector</dt><dd>Recruit a wingman whose wreck surges forward before exploding.</dd></div>
+              <div><dt><canvas width="32" height="32" data-pickup-icon="interceptor" aria-hidden="true"></canvas>Red interceptor</dt><dd>Recruit a wingman that shoots down nearby enemy bullets. When destroyed, it triggers four seconds of Time Freeze and explodes in place.</dd></div>
+            </dl>
+            <p><strong id="bonus-progress" aria-live="polite">0 of 4 upgrades collected</strong><br><span id="bonus-effects">Future runs get 0 extra wingmen and 0 pickup-range boosts.</span></p>
+            <ul>
+              <li>Each ship icon adds one starting wingman. Look around <a href="projects.html">Projects</a> and the <a href="games.html#dungeon">Dungeon guide</a>.</li>
+              <li>Each star increases pickup range. Look around the <a href="headset.html">Headset page</a> and the <a href="index.html#pictures">scrapbook</a>.</li>
+            </ul>
+            <p>Rescue pickups are worth +100 points when all 15 wingman slots are filled.</p>
+            <p>Wreck blasts clear nearby enemy bullets and damage nearby ships. Alien wrecks surge forward before exploding with twice the blast radius of other wingmen.</p>
+            <ul>
+              <li><strong>Enemy interceptors</strong> mark a path and dash along it.</li>
+              <li><strong>Mine layers</strong> drop drifting mines that scatter shots when a ship comes close.</li>
+              <li><strong>Rail frigates</strong> mark a column before firing a fast burst down it.</li>
+              <li><strong>Brood carriers</strong> launch smaller attack ships. Take them out before they fill the screen.</li>
+            </ul>
+            <p>Each threat tier brings denser formations and faster attacks, with earlier ships still in the mix. Gold rings mark elite ships with stronger hulls and faster attacks. Six flagships take turns leading the attack. Harbinger fans out shots, Prism Warden sweeps the field, Hive Crown sends escorts, Anchor Leviathan lays mines, Null Cathedral marks rail lanes, and Rift Serpent fires rotating salvos.</p>
+          </details>
+          <section class="invasion-panel invasion-board" aria-labelledby="board-title">
+            <h2 id="board-title">Space Bullet Hell leaderboard</h2>
+            <p id="board-message" role="status">Loading scores…</p>
+            <ol id="alien-scores" aria-label="Top ten scores" hidden></ol>
+            <div class="invasion-board-notes">
+              <h3>How the scoreboard works</h3>
+              <p>Your score combines distance flown with points from defeated spacecraft and bonus pickups. After a run, enter an arcade name to post to the MarshyMellow leaderboard.</p>
+              <p>The scoreboard keeps the highest score for each arcade name, regardless of capitalisation. Equal scores for the same name favour the longer run. The public top 10 ranks the remaining entries by distance, then by score, then by earliest submission.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -198,6 +304,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="snake-game.js?v=20260907-1"></script>
   <script src="dungeon-game.js?v=20260907-3"></script>
-  <script src="games.js?v=20260907-1"></script>
+  <script src="games.js?v=20261125-1"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 .games-page { --arcade-blue: #57c9f3; --arcade-pink: #ff87bd; --arcade-border: #90cfe0; --arcade-surface: #f3fbff; --arcade-ink: #26394d; }
 html[data-theme="dark"] .games-page { --arcade-border: #35546b; --arcade-surface: #172738; --arcade-ink: #e5f5ff; }
 .games-page .games-heading { margin-bottom: 22px; }
-.games-page .game-tabs { max-width: 660px; margin: 0 auto 28px; gap: 14px; }
+.games-page .game-tabs { max-width: 880px; margin: 0 auto 28px; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .games-page .game-tabs button { flex-direction: column; gap: 4px; padding: 12px; border-radius: 20px; }
 .games-page .game-tabs img { height: 54px; }
 .games-page .game-tabs span { font-size: .85rem; }
@@ -63,7 +63,8 @@ kbd { font: inherit; font-weight: 800; }
 .games-page .leaderboard-panel h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
 html[data-theme="dark"] .games-page .score-box { background: transparent !important; }
 @media (max-width: 760px) {
-  .games-page .game-tabs { grid-template-columns: 1fr 1fr; }
+  .games-page .game-tabs { gap: 6px; }
+  .games-page .game-tabs button { min-width: 0; padding: 8px 4px; }
   .games-page .embedded-game > .game-panel { grid-row: 1; }
   .games-page .embedded-game > .arcade-guide { grid-row: 2; }
   .games-page .games-heading > p:last-of-type { font-size: .9rem; padding-right: 34px; }
@@ -74,3 +75,5 @@ html[data-theme="dark"] .games-page .score-box { background: transparent !import
 
 .dungeon-tile-art { width: 38px; height: 38px; flex: 0 0 38px; object-fit: contain; image-rendering: pixelated; }
 .tile-guide .tile-pet { width: 38px; flex: 0 0 38px; }
+
+#space-bullet-hell-tab img { background: #27243a; border-radius: 6px; padding: 0 6px; }

@@ -4,8 +4,10 @@
   const tabs = Array.from(document.querySelectorAll("[data-game-tab]"));
   const panels = Array.from(document.querySelectorAll("[data-game-panel]"));
 
+  let spaceGame;
+
   function selectGame(game, updateHash) {
-    const selected = game === "dungeon" ? "dungeon" : "snake";
+    const selected = tabs.some(tab => tab.dataset.gameTab === game) ? game : "snake";
 
     tabs.forEach(function (tab) {
       const active = tab.dataset.gameTab === selected;
@@ -20,6 +22,14 @@
     document.dispatchEvent(new CustomEvent("marshy-game-selected", {
       detail: selected
     }));
+
+    if (selected === "space-bullet-hell" && !spaceGame) {
+      spaceGame = import("./assets/space-bullet-hell/game.js").catch(function (error) {
+        spaceGame = null;
+        document.getElementById("board-message").textContent = "Could not load the game. Reload to try again.";
+        console.error(error);
+      });
+    }
 
     if (updateHash) {
       window.history.replaceState(null, "", "#" + selected);
