@@ -1,10 +1,11 @@
 (() => {
-  const referenceVersion = 10;
+  const referenceVersion = 11;
   const rates = {
     base: 40, fallback: 100,
     extraOutfit: 20,
     blender: { none: 30, few: 30, several: 50, many: 70 },
     blenderBase: 30, extraBlenderOutfit: 10,
+    bodyPhysBones: 30, extraPhysBoneOutfit: 10,
     textures: 30, nsfwTextures: 10, gimmicks: 20, gestures: 10, faceTracking: 20, sps: 20, advancedSps: 40, optimise: 50,
     rush: 0.20, flexible: -0.05, promo: -10,
   };
@@ -129,6 +130,11 @@
         title: 'How many outfits do you want to add to the avatar?',
         hint: `The first outfit is free. Each additional outfit costs $${rates.extraOutfit}. A no-clothes option counts as 1 outfit.`,
         fields: [{ key: 'outfits', type: 'number', label: 'Number of outfits to add' }],
+      }, {
+        title: 'Do you want thigh, butt, and stomach PhysBones (jiggle)?',
+        hint: `Starts at $${rates.bodyPhysBones}. Each outfit after the first adds $${rates.extraPhysBoneOutfit}.`,
+        sinceVersion: 11,
+        fields: [{ key: 'bodyPhysBones', type: 'choice', options: yesNo }],
       }];
       case 'textures': return [step, {
         title: 'Do you want the NSFW textures and shape keys?',
@@ -169,6 +175,7 @@
   const visibleFields = (step, data) => step.fields.filter((field) => !field.when || field.when(data));
   const quoteAmount = formatPrice;
   const costAfterFirst = (count, unitPrice) => Math.max(0, count - 1) * unitPrice;
+  const physBoneCost = (count, prices) => prices.bodyPhysBones + costAfterFirst(count, prices.extraPhysBoneOutfit);
   const quantityPrices = {
     outfits: { label: 'outfits', unitPrice: rates.extraOutfit },
     textures: { label: 'texture edits', unitPrice: rates.textures },
@@ -196,6 +203,7 @@
       case 'performance': return { yes: `${quoteAmount(prices.fallback)} fallback or manual quote`, no: `${quoteAmount(prices.base)} base` };
       case 'requirement': return { fallback: quoteAmount(prices.fallback), rank: 'Manual quote' };
       case 'blender': return yesPrice(blenderCost(data.outfits, prices));
+      case 'bodyPhysBones': return yesPrice(physBoneCost(Number(data.outfits), prices));
       case 'faceTracking':
       case 'nsfwTextures':
       case 'sps':
@@ -315,6 +323,7 @@
     if (version < 4 && data.outfits && data.outfits !== 'none') item('Outfit toggles', previousOutfitPrices[data.outfits]);
     const outfitCount = Number(data.outfits);
     if (version >= 4 && outfitCount > 0) item(`Outfit toggles × ${outfitCount}`, costAfterFirst(outfitCount, prices.extraOutfit));
+    if (data.bodyPhysBones === 'yes') item('Thigh, butt, and stomach PhysBones', physBoneCost(outfitCount, prices));
     if (data.blender === 'yes') item('Blender work', blenderCost(data.outfits, prices, version));
     const textureCount = Number(data.textures);
     if (textureCount > 0) {
