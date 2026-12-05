@@ -96,8 +96,8 @@
       ["index.html#about", "About"], ["index.html#pictures", "Pictures"],
       ["index.html#tos", "Marshys TOS"], ["approved.html", "Approved"],
       ["headset.html", "Headset"], ["games.html", "Games"],
-      ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"], ["commissions.html", "Commissions"],
-      ["donate.html", "Pay Tribute"]
+      ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"],
+      ["donate.html", "Pay Tribute"], ["commissions.html", "Commissions"]
     ];
     function destinationKey(href) {
       const url = new URL(href, window.location.href);
