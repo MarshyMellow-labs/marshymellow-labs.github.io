@@ -42,8 +42,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
+body { display: flex; flex-direction: column; margin: 0; }
 body, main { min-width: 0; }
+body > main { flex: 1 0 auto; padding-block-end: 1.7rem; }
 a { color: inherit; }
 button, input, textarea { font: inherit; }
 button, input[type="checkbox"], input[type="radio"], label:has(input[type="radio"], input[type="checkbox"]) { cursor: pointer; }
@@ -190,20 +191,18 @@ textarea { resize: vertical; }
 .handoff summary { cursor: pointer; color: var(--accent); }
 .handoff textarea { margin-top: .5rem; font-size: .85rem; }
 .site-footer {
+  align-items: center;
+  background: var(--footer-background);
+  color: var(--ink);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 12px;
   justify-content: space-between;
-  gap: .6rem 1rem;
-  margin: 1.7rem 0 1rem;
-  padding: 1rem clamp(1rem, 3vw, 1.75rem);
-  border-top: 1px solid var(--border);
-  border-radius: .75rem;
-  color: var(--muted);
-  font-size: .875rem;
+  padding: 22px clamp(18px, 5vw, 64px);
+  border-top: 1px solid var(--footer-border);
 }
-.site-footer a { font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
-.site-footer a:hover { color: var(--ink); }
+.site-footer a { font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.footer-copy { display: flex; flex-wrap: wrap; gap: 10px; }
 .mobile-estimate { display: none; }
 .request-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.35rem; }
 .request-nav a { padding: .6rem .9rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--panel); text-decoration: none; font-size: .9rem; font-weight: 650; }
@@ -335,6 +334,8 @@ textarea { resize: vertical; }
   --header-gradient: linear-gradient(90deg, #123041, #371d36);
   --hero-gradient: linear-gradient(135deg, #143d50, #161b2c 48%, #4b1f3e);
   --surface-shadow: 0 18px 46px #0004;
+  --footer-background: #33265b;
+  --footer-border: #376c89;
 }
 
 :root[data-theme="light"] {
@@ -357,6 +358,8 @@ textarea { resize: vertical; }
   --header-gradient: linear-gradient(90deg, #d3f1ff, #ffecf9);
   --hero-gradient: linear-gradient(135deg, #d5f3ff, #fff9fb 48%, #ffdaee);
   --surface-shadow: 0 18px 42px #ff6fae24;
+  --footer-background: #f2faff;
+  --footer-border: #9edaf4;
 }
 
 body { min-height: 100vh; background: var(--page-gradient); }
