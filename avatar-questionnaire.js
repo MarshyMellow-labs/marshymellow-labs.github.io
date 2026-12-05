@@ -696,17 +696,23 @@
     }
   });
 
-  function showRequestTab(other) {
-    byId('avatar-questionnaire').hidden = other;
-    byId('commission-form').hidden = !other;
-    byId('services-mobile-estimate').hidden = !other;
-    byId(other ? 'other-tab' : 'avatar-tab').setAttribute('aria-current', 'page');
-    byId(other ? 'avatar-tab' : 'other-tab').removeAttribute('aria-current');
+  const requestTabs = new Map(Array.from(document.querySelectorAll('.request-nav a'), (link) => [link.hash, link]));
+
+  function showRequestTab(activeHash) {
+    for (const [hash, link] of requestTabs) {
+      const active = hash === activeHash;
+      byId(hash.slice(1)).hidden = !active;
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    byId('services-mobile-estimate').hidden = activeHash !== '#commission-form';
   }
 
   function followHash() {
-    if (['#commission-form', '#terms', '#review', '#services'].includes(location.hash)) showRequestTab(true);
-    if (['', '#avatar-questionnaire', '#avatar-terms'].includes(location.hash)) showRequestTab(false);
+    const hash = location.hash;
+    if (requestTabs.has(hash)) showRequestTab(hash);
+    else if (['#terms', '#review', '#services'].includes(hash)) showRequestTab('#commission-form');
+    else if (['', '#avatar-terms'].includes(hash)) showRequestTab('#avatar-questionnaire');
     if (location.hash === '#avatar-terms') byId('avatar-terms').open = true;
     if (location.hash === '#reference-reader') reader.open = true;
   }
@@ -728,8 +734,9 @@
       try { localStorage.setItem('marshymellow-theme', theme); } catch { /* The theme still works without storage. */ }
     });
   }
-  byId('avatar-tab').addEventListener('click', () => showRequestTab(false));
-  byId('other-tab').addEventListener('click', () => showRequestTab(true));
+  for (const [hash, link] of requestTabs) {
+    link.addEventListener('click', () => showRequestTab(hash));
+  }
   document.querySelector('a[href="#avatar-terms"]').addEventListener('click', () => { byId('avatar-terms').open = true; });
   document.querySelector('a[href="#reference-reader"]').addEventListener('click', () => { reader.open = true; });
   window.addEventListener('hashchange', followHash);

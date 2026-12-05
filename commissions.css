@@ -209,7 +209,11 @@ textarea { resize: vertical; }
 .request-nav a[aria-current] { border-color: #bc91ef; background: #402d58; }
 .request-nav a:hover { border-color: #bc91ef; }
 .avatar-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17.75rem, 21rem); align-items: start; gap: 1.4rem; margin-top: .85rem; }
-.avatar-layout + .builder { margin-top: .85rem; }
+.avatar-layout + .builder, .other-services { margin-top: .85rem; }
+.other-services .option-list { margin: 0; }
+.other-services .option { grid-template-columns: minmax(0, 1fr) fit-content(60%); }
+.other-services dt { font-weight: 700; }
+.other-services dd { margin: 0; color: var(--accent); font-size: .925rem; font-weight: 700; text-align: end; overflow-wrap: anywhere; }
 .interview { min-height: 17.5rem; }
 .interview-progress { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; color: var(--accent); font-size: .875rem; font-weight: 650; }
 .interview-progress progress { flex: 1; height: .45rem; min-width: 1rem; border: none; border-radius: 1rem; background: #39284e; color: var(--accent-strong); overflow: hidden; }

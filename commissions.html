@@ -6,7 +6,7 @@
   <meta name="commission-reference-api" content="https://hnqrptrfxxtuxhawyvge.supabase.co/functions/v1/avatar-commission-references">
   <meta name="commission-reference-browser-key" content="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhucXJwdHJmeHh0dXhoYXd5dmdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Njc2MTgsImV4cCI6MjA5NzA0MzYxOH0.iLzvSW3sv4pfeUU_0c_G4C4LnqP4-WQ8xgsfCZplgj4">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="Build an estimate for a Marshymellow VRChat avatar commission or avatar service.">
+  <meta name="description" content="Commission a VRChat avatar, VRChat world, or website from Marshymellow, or request avatar edits.">
   <title>Commissions · Marshymellow</title>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; upgrade-insecure-requests">
@@ -15,10 +15,10 @@
   <script src="site-state.js?v=20260905-1"></script>
   <script src="theme.js?v=20261205-3"></script>
   <link rel="stylesheet" href="theme.css?v=20260905-11">
-  <link rel="stylesheet" href="commissions.css?v=20261205-9">
+  <link rel="stylesheet" href="commissions.css?v=20261205-10">
   <script src="marshy-delights.js?v=20260905-15" defer></script>
   <script src="commissions.js?v=20261205-12" defer></script>
-  <script src="avatar-questionnaire.js?v=20261205-13" defer></script>
+  <script src="avatar-questionnaire.js?v=20261205-14" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#request-options">Skip to commission options</a>
@@ -45,7 +45,7 @@
       <img class="hero-art" src="assets/marshy-commissions-portrait.webp" alt="Marshy’s VRChat avatar winking and making a peace sign" width="892" height="1261">
       <div class="hero-copy">
         <h1 id="page-title">Commissions</h1>
-        <p>New VRChat avatars and services for existing avatars. Pick what you’d like and send me your ideas on Discord.</p>
+        <p>New VRChat avatars, avatar edits, VRChat worlds, and websites. Send me your ideas on Discord.</p>
         <div class="commission-hero-actions">
           <a href="#request-options" class="hero-link">Build your request</a>
           <a href="#reference-reader" class="secondary-button">Open a reference</a>
@@ -57,6 +57,7 @@
     <nav id="request-options" class="request-nav" aria-label="Commission type">
       <a href="#avatar-questionnaire" id="avatar-tab" aria-current="page">New avatar</a>
       <a href="#commission-form" id="other-tab">Avatar services</a>
+      <a href="#other-services">Other services</a>
     </nav>
 
     <section id="avatar-questionnaire" class="avatar-layout" aria-label="New avatar questionnaire">
@@ -187,6 +188,22 @@
         </section>
       </aside>
     </form>
+    <section id="other-services" class="panel other-services" aria-labelledby="other-services-title" hidden>
+      <div class="section-heading"><h2 id="other-services-title">Other services</h2></div>
+      <dl class="option-list">
+        <div class="option">
+          <dt>VRChat world</dt>
+          <dd>Contact marshymellow for pricing</dd>
+        </div>
+        <div class="option">
+          <dt>Website</dt>
+          <dd>Contact marshymellow for pricing</dd>
+        </div>
+      </dl>
+      <div class="interview-actions">
+        <a class="secondary-button" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Open Discord</a>
+      </div>
+    </section>
     <details id="reference-reader" class="panel reference-reader">
       <summary>Open a reference</summary>
       <form id="reference-form" class="reference-form">
