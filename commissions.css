@@ -59,8 +59,8 @@ h1, h2, p { margin: 0; }
 .header-inner { min-height: 4.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1.1rem; }
 .wordmark { display: inline-flex; align-items: center; text-decoration: none; font-weight: 750; letter-spacing: -.04em; font-size: 1.24rem; }
 .estimate-icon { display: grid; place-items: center; border: 1px solid #705387; border-radius: .65rem; background: #36244c; color: #edcdff; }
-.header-link, .site-footer a { color: var(--muted); font-size: .875rem; text-underline-offset: .25em; text-decoration-color: transparent; }
-.header-link:hover, .site-footer a:hover { color: #fff; text-decoration-color: currentColor; }
+.header-link { color: var(--muted); font-size: .875rem; text-underline-offset: .25em; text-decoration-color: transparent; }
+.header-link:hover { color: #fff; text-decoration-color: currentColor; }
 
 .hero {
   position: relative;
@@ -189,7 +189,21 @@ textarea { resize: vertical; }
 .handoff details { margin-top: .75rem; }
 .handoff summary { cursor: pointer; color: var(--accent); }
 .handoff textarea { margin-top: .5rem; font-size: .85rem; }
-.site-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.7rem; padding: 1.25rem 0 1.75rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .875rem; }
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin: 1.7rem 0 1rem;
+  padding: 1rem clamp(1rem, 3vw, 1.75rem);
+  border-top: 1px solid var(--border);
+  border-radius: .75rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.site-footer a { font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
+.site-footer a:hover { color: var(--ink); }
 .mobile-estimate { display: none; }
 .request-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.35rem; }
 .request-nav a { padding: .6rem .9rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--panel); text-decoration: none; font-size: .9rem; font-weight: 650; }
@@ -384,8 +398,7 @@ input:is([type="text"], [type="url"], [type="number"]), textarea, .interview-fie
 .inline-check, .estimate-total > span:first-child { color: var(--muted); }
 .estimate-total output, .terms-check a, .handoff .copy-status { color: var(--accent); }
 .error { color: var(--warning); }
-.header-link:hover, .site-footer a:hover { color: var(--ink-on-candy); }
-.site-footer a:hover { color: var(--ink); }
+.header-link:hover { color: var(--ink-on-candy); }
 
 @media (max-width: 690px) {
   .header-inner { min-height: 4.3rem; }
