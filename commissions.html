@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Build an estimate for a Marshymellow VRChat avatar commission or avatar service.">
+  <title>Commissions · Marshymellow</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; upgrade-insecure-requests">
+  <link rel="icon" href="assets/marshy-logo.png">
+  <script src="security.js"></script>
+  <script src="site-state.js?v=20260905-1"></script>
+  <script src="theme.js?v=20260905-12"></script>
+  <link rel="stylesheet" href="theme.css?v=20260905-11">
+  <link rel="stylesheet" href="commissions.css">
+  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="commissions.js" defer></script>
+  <script src="avatar-questionnaire.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#request-options">Skip to commission options</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="MarshyMellow home">
+      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" width="420" height="86" data-fallback-action="hide-show-next">
+      <span class="brand-text">MarshyMellow</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html#about">About</a>
+      <a href="index.html#pictures">Pictures</a>
+      <a href="index.html#tos">Marshys TOS</a>
+      <a href="approved.html">Approved</a>
+      <a href="headset.html">Headset</a>
+      <a href="games.html">Games</a>
+      <a href="control-marshy.html">Marshy Zappy Zaps</a>
+      <a href="projects.html">Projects</a>
+      <a href="commissions.html" aria-current="page">Commissions</a>
+      <a href="donate.html">Pay Tribute</a>
+    </nav>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <img class="hero-art" src="assets/marshy-commissions-portrait.webp" alt="Marshy’s VRChat avatar winking and making a peace sign" width="892" height="1261">
+      <div class="hero-copy">
+        <h1 id="page-title">Commissions</h1>
+        <p>New VRChat avatars and services for existing avatars. Pick what you’d like and send me your ideas on Discord.</p>
+        <div class="commission-hero-actions">
+          <a href="#request-options" class="hero-link">Build your request</a>
+          <a href="#reference-reader" class="secondary-button">Open a request</a>
+        </div>
+      </div>
+    </section>
+
+    <noscript><p class="notice">Enable JavaScript to choose services and calculate an estimate.</p></noscript>
+    <nav id="request-options" class="request-nav" aria-label="Commission type">
+      <a href="#avatar-questionnaire" id="avatar-tab" aria-current="page">New avatar</a>
+      <a href="#commission-form" id="other-tab">Avatar services</a>
+    </nav>
+
+    <section id="avatar-questionnaire" class="avatar-layout" aria-label="New avatar questionnaire">
+      <div id="avatar-interview" class="panel interview">
+        <div class="interview-progress">
+          <span id="avatar-progress-label">Question 1</span>
+          <progress id="avatar-progress" aria-labelledby="avatar-progress-label" value="1" max="13"></progress>
+        </div>
+        <form id="avatar-form">
+          <div id="avatar-question"></div>
+          <div class="interview-actions">
+            <button id="avatar-back" type="button" class="secondary-button" hidden>Back</button>
+            <button id="avatar-next" type="submit" class="primary-button">Continue</button>
+          </div>
+        </form>
+      </div>
+      <section id="avatar-result" class="panel avatar-result" aria-labelledby="avatar-result-title" hidden>
+        <h2 id="avatar-result-title" tabindex="-1">Your avatar estimate</h2>
+        <p id="avatar-amount" class="avatar-amount"></p>
+        <p class="avatar-note" id="avatar-estimate-note"></p>
+        <ul id="avatar-breakdown" class="avatar-breakdown"></ul>
+        <p class="avatar-reference-label">Reference number <strong id="avatar-reference"></strong></p>
+        <p class="avatar-note">Send the copied request to <strong id="avatar-discord"></strong> on Discord. Attach any reference pictures in the DM.</p>
+        <details class="avatar-review">
+          <summary>Review your answers</summary>
+          <dl id="avatar-answer-review" class="answer-list"></dl>
+        </details>
+        <label class="inline-check avatar-agreement"><input id="avatar-agree" type="checkbox"><span>I’ve read the <a href="#avatar-terms">commission terms</a>.</span></label>
+        <p id="avatar-copy-error" class="error" role="status" hidden>Read and accept the commission terms before copying your request.</p>
+        <div class="interview-actions result-actions">
+          <button id="avatar-copy" type="button" class="primary-button">Copy Discord request</button>
+          <a class="secondary-button" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Open Discord</a>
+          <button id="avatar-edit-answers" type="button" class="text-button">Edit answers</button>
+        </div>
+        <p id="avatar-copy-status" class="copy-status avatar-note" role="status"></p>
+        <textarea id="avatar-message" aria-label="Discord request" rows="5" readonly hidden></textarea>
+      </section>
+      <details class="panel avatar-side" id="avatar-terms">
+        <summary>Commission terms</summary>
+        <ul class="terms-list">
+          <li><strong>Base and references.</strong> Choose a BOOTH avatar base. Gumroad models aren’t accepted. Share clear references, ideally with BOOTH links. Missing references may affect the quote or whether I can accept the request.</li>
+          <li><strong>Final quote and payment.</strong> I’ll confirm the scope and final price in USD on Discord. You’ll pay 50% upfront before I start. The remaining 50% is due once your avatar is complete and you’ve seen the finished result. I’ll send the files after I receive the final payment.</li>
+          <li><strong>Alterations.</strong> After you’ve seen the finished avatar, you can request one free alteration before making the final payment. Any further alterations are charged based on the size of each edit.</li>
+          <li><strong>Timing.</strong> Standard avatar commissions usually take up to 3 weeks from the upfront payment. Accepted rush commissions take up to 1 week and add 20%. No-rush commissions get 5% off and may be queued behind other projects. They’ll still be completed within 6 weeks of the upfront payment.</li>
+          <li><strong>Promotional pictures.</strong> I’ll only use pictures of your avatar for promotion if you give permission in your request.</li>
+        </ul>
+      </details>
+    </section>
+
+    <form id="commission-form" class="builder" novalidate hidden>
+      <div class="form-column">
+        <section id="services" class="panel services" aria-labelledby="services-title">
+          <div class="section-heading">
+            <h2 id="services-title">Avatar services</h2>
+            <p>Select the work you’d like done on your avatar.</p>
+            <p id="minimum-service-note"></p>
+          </div>
+          <div class="option-list" id="service-options" role="group" aria-labelledby="services-title"></div>
+          <p id="service-error" class="error" tabindex="-1" hidden>Choose at least one service to build your request.</p>
+        </section>
+
+        <section class="panel details-panel" aria-labelledby="details-title">
+          <div class="section-heading">
+            <h2 id="details-title">Tell me what you want</h2>
+            <p>Describe the result you’re after and link anything I should look at.</p>
+          </div>
+          <div class="field" id="base-field">
+            <label for="base">BOOTH base link <span class="field-note" id="base-label">Required for work on a BOOTH base</span></label>
+            <input id="base" type="url" placeholder="https://…booth.pm/items/…" aria-describedby="base-tip" required>
+            <small id="base-tip">Choose your base first. I only accept avatar bases from BOOTH.</small>
+          </div>
+          <div class="field">
+            <label for="brief">Project brief <span class="field-note">Required</span></label>
+            <textarea id="brief" rows="4" placeholder="Tell me what to change, or describe the custom asset you need." required></textarea>
+          </div>
+          <div class="field">
+            <label for="colours">Colours <span class="field-note">Optional</span></label>
+            <input id="colours" type="text" placeholder="Lavender jacket, white trim, keep the original eye colour">
+          </div>
+          <div class="field">
+            <label for="references">Reference links <span id="reference-label" class="field-note">Optional</span></label>
+            <textarea id="references" rows="3" aria-describedby="reference-tip" placeholder="Paste BOOTH listings or image links"></textarea>
+            <small id="reference-tip">BOOTH links are ideal for avatar assets. Share pictures directly in Discord.</small>
+            <label class="inline-check"><input id="attach" type="checkbox"><span>I’ll attach reference pictures in Discord</span></label>
+          </div>
+        </section>
+
+        <section id="terms" class="panel terms-panel" aria-labelledby="terms-title">
+          <div class="section-heading"><h2 id="terms-title">Commission terms</h2></div>
+          <ul class="terms-list">
+            <li><strong>Bases and references.</strong> For avatar work, choose a BOOTH base before submitting. Gumroad models aren’t accepted. Include references for what you want, ideally with BOOTH links. Requests with missing or unclear references may be declined or quoted at a higher rate. Texture edits require references. Custom props and clothing require a detailed brief and references.</li>
+            <li><strong>Final quote.</strong> I’ll review your request and confirm the scope and final price on Discord. The final quote may be higher or lower than the estimate. All prices are in US dollars.</li>
+            <li><strong>Payment and files.</strong> Pay 50% of the agreed quote upfront. I’ll show you the completed work for review. The remaining 50% is due when you’re ready to receive the files. I’ll send the files after full payment.</li>
+            <li><strong>Turnaround.</strong> I’ll confirm the timeline for your request on Discord before you book.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside id="review" class="summary-column" aria-labelledby="estimate-title" tabindex="-1">
+        <section class="estimate">
+          <div class="estimate-top">
+            <span class="estimate-icon" aria-hidden="true">✦</span>
+            <h2 id="estimate-title">Your estimate</h2>
+          </div>
+          <p id="empty-selection" class="empty-selection">Your selected services will appear here.</p>
+          <ul id="estimate-items" class="estimate-items" hidden></ul>
+          <div class="estimate-total" aria-live="polite" aria-atomic="true">
+            <span id="total-label">Estimated subtotal (USD)</span>
+            <output id="total">$0</output>
+          </div>
+          <p class="estimate-note" id="unpriced-services" hidden>I’ll quote the services marked “Contact me” separately.</p>
+          <p class="estimate-note minimum-message" id="minimum-estimate" tabindex="-1" role="status" hidden></p>
+          <p class="estimate-note">DM <strong id="services-discord"></strong> on <a href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Discord</a> for more information or to confirm your quote.</p>
+          <label class="inline-check terms-check"><input id="agree" type="checkbox" required><span>I’ve read the <a href="#terms">commission terms</a>.</span></label>
+          <button type="submit" class="copy-button">Copy commission request</button>
+          <div class="handoff" id="handoff" hidden>
+            <p id="copy-status" class="copy-status" role="status"></p>
+            <p id="discord-contact"></p>
+            <a class="discord-button" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Open Discord</a>
+            <details id="message-details">
+              <summary>View your message</summary>
+              <textarea id="message" rows="9" aria-label="Commission request message" readonly></textarea>
+            </details>
+          </div>
+        </section>
+      </aside>
+    </form>
+    <details id="reference-reader" class="panel reference-reader">
+      <summary>Open an avatar request</summary>
+      <p class="avatar-note">Paste the Discord message or full reference code to see the answers. Short reference numbers work for requests you’ve already opened in this browser.</p>
+      <form id="reference-form" class="reference-form">
+        <label for="reference-input">Discord message or reference</label>
+        <textarea id="reference-input" rows="3" required spellcheck="false"></textarea>
+        <button class="secondary-button" type="submit">Open request</button>
+      </form>
+      <p id="reference-status" class="avatar-note" role="status"></p>
+      <dl id="reference-answers" class="answer-list" hidden></dl>
+    </details>
+    <footer class="site-footer"><span>Marshymellow</span><a href="#top">Back to top</a></footer>
+  </main>
+  <div id="services-mobile-estimate" class="mobile-estimate" hidden>
+    <span><small id="mobile-total-label">Estimate (USD)</small><strong id="mobile-total">$0</strong></span>
+    <a href="#review">Review request</a>
+  </div>
+</body>
+</html>

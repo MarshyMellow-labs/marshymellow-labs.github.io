@@ -25,7 +25,7 @@
     const directory = current.pathname.slice(0, current.pathname.lastIndexOf("/") + 1);
     const filename = target.pathname.slice(directory.length) || "index.html";
     if (target.origin !== current.origin || !target.pathname.startsWith(directory)
-      || !pages.some(page => page.href === filename)) return href;
+      || (filename !== "commissions.html" && !pages.some(page => page.href === filename))) return href;
     const progress = normalize(found);
     if (progress.length) target.searchParams.set("snacks", progress.join(","));
     else target.searchParams.delete("snacks");
@@ -63,7 +63,7 @@
   function init() {
     const pageId = document.documentElement.dataset.page;
     const page = pages.find(item => item.id === pageId);
-    if (!page) return; // Only the seven hunt pages show the companion.
+    if (!page && pageId !== "commissions") return;
     const savedState = window.MarshyStorage;
     let found = [];
     let persistent = true;
@@ -71,6 +71,12 @@
     catch { persistent = false; }
     found = normalize([...found, ...readJourney(window.location.href)]);
     if (found.length) persistent = savedState.setItem(key, JSON.stringify(found));
+    if (!page) {
+      document.querySelectorAll(".site-header a[href]").forEach(link => {
+        link.href = journeyLink(link.getAttribute("href"), window.location.href, found);
+      });
+      return;
+    }
     const companion = document.createElement("aside");
     companion.className = "marshy-companion";
     companion.setAttribute("aria-label", "Find the Marshys");

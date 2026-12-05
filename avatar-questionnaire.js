@@ -1,0 +1,571 @@
+(() => {
+  const referenceVersion = 10;
+  const rates = {
+    base: 40, fallback: 100,
+    extraOutfit: 20,
+    blender: { none: 30, few: 30, several: 50, many: 70 },
+    blenderBase: 30, extraBlenderOutfit: 10,
+    textures: 30, nsfwTextures: 10, gimmicks: 20, gestures: 10, faceTracking: 20, sps: 20, advancedSps: 40, optimise: 50,
+    rush: 0.20, flexible: -0.05, promo: -10,
+  };
+  const previousRates = { ...rates, extraOutfit: 30, blenderBase: 40 };
+  const originalRates = { ...previousRates, advancedSps: 60, rush: 0.25 };
+  const reducedGimmickRates = { ...rates, gimmicks: 15 };
+  const previousOutfitPrices = { none: 0, few: 0, several: 40, many: 80 };
+  const deadlineHints = {
+    rush: 'Completed within 1 week of the upfront payment once the rush request is accepted.',
+    flexible: 'May be queued behind other projects. Completed within 6 weeks of the upfront payment.',
+  };
+  const yesNo = { yes: 'Yes', no: 'No' };
+  const previousSteps = [
+    {
+      title: 'Is the avatar a fallback or does it need to meet a specific performance rank?',
+      fields: [{ key: 'performance', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'Which requirement applies?',
+      when: (answer) => answer.performance === 'yes',
+      fields: [{ key: 'requirement', type: 'choice', options: { fallback: 'Fallback avatar', rank: 'Specific performance rank' } }],
+    },
+    {
+      title: 'What performance rank do you need?',
+      when: (answer) => answer.performance === 'yes' && answer.requirement === 'rank',
+      hint: 'Marshy will review the avatar and confirm pricing for your target.',
+      fields: [{ key: 'rank', type: 'text', label: 'Target rank and platform', placeholder: 'For example, Good on PC or Medium on Quest', max: 100, optional: true }],
+    },
+    {
+      title: 'What BOOTH model do you want to use?',
+      fields: [
+        { key: 'model', type: 'text', label: 'Model name', max: 100, placeholder: 'Enter the name of the BOOTH model' },
+        { key: 'listing', type: 'url', label: 'BOOTH listing link', max: 180, optional: true, placeholder: 'https://…booth.pm/items/…' },
+      ],
+    },
+    {
+      title: 'Do you want outfit toggles? If so, how many?',
+      hint: 'A no-clothes option counts as one toggle.',
+      fields: [{ key: 'outfits', type: 'choice', options: { none: 'No outfit toggles', few: '1–2 outfits', several: '3–4 outfits', many: '5 or more outfits' } }],
+    },
+    {
+      title: 'Does your avatar need Blender work?',
+      hint: `Blender work starts at $${rates.blenderBase}. Each outfit after the first adds $${rates.extraBlenderOutfit}. For example, adjusting the fit of clothing or editing a mesh.`,
+      fields: [{ key: 'blender', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'How many outfits need texture edits?',
+      hint: `The first outfit’s texture edits are free. Each additional outfit costs $${rates.textures} to edit. Send references for what you want edited.`,
+      details: [
+        'Eyes and hair together count as 1 outfit.',
+        'Face, body, fingernails, and other body parts together count as 1 outfit.',
+        'The default outfit counts separately as 1 outfit.',
+        'Each additional outfit you add counts as 1 outfit for texture edits.',
+      ],
+      fields: [{ key: 'textures', type: 'number', label: 'Number of outfits to edit' }],
+    },
+    {
+      title: 'How many gimmicks or systems do you want?',
+      hint: `$${rates.gimmicks} per gimmick. Examples include RKS, a grab system, friends-only toggles, collider jump, particle effects or other asset gimmicks. Enter 0 for none.`,
+      fields: [{ key: 'gimmicks', type: 'number', label: 'Number of gimmicks' }],
+    },
+    {
+      title: 'Does your avatar need SPS?',
+      fields: [{ key: 'sps', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'Do you need advanced SPS features?',
+      when: (answer) => answer.sps === 'yes',
+      hint: 'For example, sounds or penetrator features.',
+      fields: [{ key: 'advancedSps', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'Do you need any custom-made assets?',
+      hint: 'I’ll review custom assets separately and confirm pricing in Discord.',
+      fields: [
+        { key: 'custom', type: 'choice', options: yesNo },
+        { key: 'customDetails', type: 'text', label: 'What would you like made?', max: 160, optional: true, when: (answer) => answer.custom === 'yes' },
+      ],
+    },
+    {
+      title: 'Do you want advanced optimisation?',
+      hint: 'I’ll aim to improve how your avatar runs. A large avatar may still be large after optimisation.',
+      fields: [{ key: 'optimise', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'When do you need your avatar finished?',
+      fields: [
+        { key: 'deadline', type: 'choice', options: { rush: 'Rush · within 1 week', standard: 'Fixed deadline, more than 1 week', flexible: 'No rush' } },
+        { key: 'date', type: 'date', label: 'Requested date', optional: true, when: (answer) => ['rush', 'standard'].includes(answer.deadline) },
+      ],
+    },
+    {
+      title: 'May I use pictures of your avatar for promotion?',
+      fields: [{ key: 'promo', type: 'choice', options: yesNo }],
+    },
+    {
+      title: 'What else should I know about your avatar?',
+      hint: 'Add colour choices, reference links, and the names of any outfits or gimmicks you want. Attach pictures in Discord.',
+      fields: [{ key: 'notes', type: 'textarea', label: 'References and notes', max: 650, optional: true }],
+    },
+  ];
+  const [performanceStep, requirementStep, optionalRankStep, modelStep, ...previousStandardSteps] = previousSteps;
+  const rankStep = {
+    ...optionalRankStep,
+    fields: [{ ...optionalRankStep.fields[0], optional: false }],
+  };
+  const faceTrackingStep = {
+    title: 'Do you need face tracking?',
+    sinceVersion: 10,
+    fields: [{ key: 'faceTracking', type: 'choice', options: yesNo }],
+  };
+  const optionalDetails = previousStandardSteps.flatMap(({ fields }) => fields[0].type === 'choice' ? fields.slice(1) : []);
+  const standardSteps = previousStandardSteps.map((step) => {
+    const [field] = step.fields;
+    if (field.type === 'choice') return { ...step, fields: [field] };
+    if (field.key === 'notes') return { ...step, fields: [...optionalDetails, field] };
+    return step;
+  });
+  const currentStandardSteps = standardSteps.flatMap((step) => {
+    switch (step.fields[0].key) {
+      case 'outfits': return [{
+        title: 'How many outfits do you want to add to the avatar?',
+        hint: `The first outfit is free. Each additional outfit costs $${rates.extraOutfit}. A no-clothes option counts as 1 outfit.`,
+        fields: [{ key: 'outfits', type: 'number', label: 'Number of outfits to add' }],
+      }];
+      case 'textures': return [step, {
+        title: 'Do you want the NSFW textures and shape keys?',
+        sinceVersion: 5,
+        fields: [{ key: 'nsfwTextures', type: 'choice', options: yesNo }],
+      }];
+      case 'gimmicks': return [step, {
+        title: 'How many custom gestures do you want?',
+        hint: `$${rates.gestures} per custom gesture. Enter 0 if you don’t need any.`,
+        sinceVersion: 10,
+        fields: [{ key: 'gestures', type: 'number', label: 'Number of custom gestures' }],
+      }];
+      default: return [step];
+    }
+  });
+
+  const avatarForm = byId('avatar-form');
+  const question = byId('avatar-question');
+  const result = byId('avatar-result');
+  const reader = byId('reference-reader');
+  const maxItemCount = Math.floor(Number.MAX_SAFE_INTEGER / 10000);
+  const inputs = [];
+  const answers = {};
+  let position = 0;
+  let completion = null;
+  let messageVersion = 0;
+
+  function activeSteps(data, version = referenceVersion) {
+    const hasPerformanceRequirement = data.performance === 'yes';
+    const steps = version === 1 ? previousSteps : [
+      performanceStep, requirementStep, modelStep,
+      ...(hasPerformanceRequirement ? [rankStep] : []),
+      faceTrackingStep,
+      ...(hasPerformanceRequirement ? [] : version < 4 ? standardSteps : currentStandardSteps),
+    ];
+    return steps.filter((step) => version >= (step.sinceVersion ?? 1) && (!step.when || step.when(data)));
+  }
+  const visibleFields = (step, data) => step.fields.filter((field) => !field.when || field.when(data));
+  const quoteAmount = formatPrice;
+  const costAfterFirst = (count, unitPrice) => Math.max(0, count - 1) * unitPrice;
+  const quantityPrices = {
+    outfits: { label: 'outfits', unitPrice: rates.extraOutfit },
+    textures: { label: 'texture edits', unitPrice: rates.textures },
+  };
+  const signedAmount = (amount) => `${amount > 0 ? '+' : amount < 0 ? '−' : ''}${quoteAmount(Math.abs(amount))}`;
+  const signedPercent = (rate) => `${rate > 0 ? '+' : '−'}${Math.round(Math.abs(rate) * 100)}%`;
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+
+  function blenderCost(outfits, prices, version = referenceVersion) {
+    const count = Number(outfits);
+    if (version >= 6) return prices.blenderBase + Math.max(0, count - 1) * prices.extraBlenderOutfit;
+    if (count >= 5) return prices.blender.many;
+    if (count >= 3) return prices.blender.several;
+    return prices.blender[outfits] ?? prices.blender.few;
+  }
+
+  function choicePrices(key, data, prices = rates) {
+    const yesPrice = (amount) => ({ yes: signedAmount(amount), no: quoteAmount(0) });
+    switch (key) {
+      case 'performance': return { yes: `${quoteAmount(prices.fallback)} fallback or manual quote`, no: `${quoteAmount(prices.base)} base` };
+      case 'requirement': return { fallback: quoteAmount(prices.fallback), rank: 'Manual quote' };
+      case 'blender': return yesPrice(blenderCost(data.outfits, prices));
+      case 'faceTracking':
+      case 'nsfwTextures':
+      case 'sps':
+      case 'advancedSps':
+      case 'optimise':
+      case 'promo': return yesPrice(prices[key]);
+      case 'custom': return { yes: 'Quoted separately', no: quoteAmount(0) };
+      case 'deadline': return { rush: signedPercent(prices.rush), standard: quoteAmount(0), flexible: signedPercent(prices.flexible) };
+      default: return {};
+    }
+  }
+
+  function renderField(field, group) {
+    if (field.type === 'choice') {
+      const wrapper = make('div', '', 'interview-choices');
+      const prices = choicePrices(field.key, answers);
+      for (const [value, text] of Object.entries(field.options)) {
+        const button = make('button', '', 'option');
+        button.type = 'button';
+        button.name = field.key;
+        button.value = value;
+        button.setAttribute('aria-pressed', String(answers[field.key] === value));
+        const label = make('span', '', 'option-text');
+        label.append(make('strong', text));
+        if (field.key === 'deadline' && deadlineHints[value]) label.append(make('small', deadlineHints[value]));
+        button.append(label, make('span', prices[value], 'choice-price'));
+        button.addEventListener('click', () => {
+          answers[field.key] = value;
+          advanceQuestion();
+        });
+        wrapper.append(button);
+      }
+      group.append(wrapper);
+      return;
+    }
+
+    const wrapper = make('div', '', 'interview-field');
+    const id = `avatar-field-${field.key}`;
+    const label = make('label', field.label);
+    label.htmlFor = id;
+    if (field.optional) label.append(make('span', 'Optional', 'field-note'));
+    const input = make(field.type === 'textarea' ? 'textarea' : 'input');
+    input.id = id;
+    input.name = field.key;
+    input.required = !field.optional;
+    if (field.type === 'textarea') input.rows = 5;
+    else input.type = field.type;
+    if (field.placeholder) input.placeholder = field.placeholder;
+    if (field.max) input.maxLength = field.max;
+    if (field.type === 'number') {
+      input.min = '0';
+      input.max = String(maxItemCount);
+      input.step = '1';
+      input.inputMode = 'numeric';
+    }
+    if (field.type === 'date') input.max = '9999-12-31';
+    input.value = answers[field.key] ?? '';
+    wrapper.append(label, input);
+    const price = quantityPrices[field.key];
+    if (price) {
+      const cost = make('output', '', 'choice-price');
+      cost.setAttribute('for', id);
+      const updateCost = () => {
+        cost.hidden = !input.validity.valid;
+        if (!cost.hidden) cost.textContent = `${quoteAmount(costAfterFirst(input.valueAsNumber, price.unitPrice))} for ${price.label}`;
+      };
+      input.addEventListener('input', updateCost);
+      updateCost();
+      wrapper.append(cost);
+    }
+    group.append(wrapper);
+    inputs.push({ field, input });
+  }
+
+  function showQuestion(focusHeading = true) {
+    const path = activeSteps(answers);
+    const step = path[position];
+    const group = make('fieldset');
+    const legend = make('legend', step.title);
+    legend.tabIndex = -1;
+    group.append(legend);
+    if (step.hint) group.append(make('p', step.hint, 'avatar-note'));
+    if (step.details) {
+      const details = make('ul', '', 'interview-guide');
+      details.append(...step.details.map((detail) => make('li', detail)));
+      group.append(details);
+    }
+    inputs.length = 0;
+    for (const field of visibleFields(step, answers)) renderField(field, group);
+    question.replaceChildren(group);
+    byId('avatar-back').hidden = position === 0;
+    byId('avatar-interview').hidden = false;
+    result.hidden = true;
+    byId('avatar-progress-label').textContent = `Question ${position + 1} of ${path.length}`;
+    byId('avatar-progress').max = path.length;
+    byId('avatar-progress').value = position + 1;
+    byId('avatar-next').hidden = inputs.length === 0;
+    byId('avatar-next').textContent = position + 1 === path.length ? 'See my estimate' : 'Continue';
+    if (focusHeading) legend.focus();
+  }
+
+  function collectAnswers(data, version = referenceVersion) {
+    return Object.fromEntries(activeSteps(data, version).flatMap((step) => visibleFields(step, data))
+      .filter(({ key }) => data[key] !== undefined && data[key] !== '')
+      .map(({ key }) => [key, data[key]]));
+  }
+
+  function estimate(data, version = referenceVersion) {
+    const prices = version < 3 ? originalRates : version < 7 ? previousRates : version < 9 ? reducedGimmickRates : rates;
+    const manual = data.requirement === 'rank';
+    const lines = [];
+    const item = (name, amount) => lines.push({ name, amount });
+    if (!manual) item(data.requirement === 'fallback' ? 'Fallback avatar' : 'Avatar base work', data.requirement === 'fallback' ? prices.fallback : prices.base);
+    else item('Specific performance rank', null);
+    if (data.faceTracking === 'yes') item('Face tracking', prices.faceTracking);
+
+    if (version < 4 && data.outfits && data.outfits !== 'none') item('Outfit toggles', previousOutfitPrices[data.outfits]);
+    const outfitCount = Number(data.outfits);
+    if (version >= 4 && outfitCount > 0) item(`Outfit toggles × ${outfitCount}`, costAfterFirst(outfitCount, prices.extraOutfit));
+    if (data.blender === 'yes') item('Blender work', blenderCost(data.outfits, prices, version));
+    const textureCount = Number(data.textures);
+    if (textureCount > 0) {
+      const textureCost = version < 8 ? textureCount * prices.textures : costAfterFirst(textureCount, prices.textures);
+      item(`Outfit texture edits × ${textureCount}`, textureCost);
+    }
+    if (data.nsfwTextures === 'yes') item('NSFW textures and shape keys', prices.nsfwTextures);
+    if (Number(data.gimmicks)) item(`Gimmicks × ${data.gimmicks}`, prices.gimmicks * Number(data.gimmicks));
+    if (Number(data.gestures)) item(`Custom gestures × ${data.gestures}`, prices.gestures * Number(data.gestures));
+    if (data.sps === 'yes') item('SPS', prices.sps);
+    if (data.advancedSps === 'yes') item('Advanced SPS features', prices.advancedSps);
+    if (data.custom === 'yes') item('Custom-made assets', null);
+    if (data.optimise === 'yes') item('Advanced optimisation', prices.optimise);
+
+    const subtotal = lines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
+    const rushRate = data.deadline === 'rush' ? prices.rush : data.deadline === 'flexible' ? prices.flexible : 0;
+    const timing = Math.round(subtotal * rushRate * 100) / 100;
+    if (rushRate) item(`${rushRate > 0 ? 'Rush fee' : 'No-rush discount'} (${signedPercent(rushRate)})`, manual ? null : timing);
+    const promo = data.promo === 'yes' ? prices.promo : 0;
+    if (promo) item('Promotional picture permission', promo);
+    return { amount: manual ? null : Math.round((subtotal + timing + promo) * 100) / 100, lines };
+  }
+
+  function referenceFor(data) {
+    const digits = Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) => byte.toString(16).padStart(2, '0'));
+    const id = `MM-${digits.join('').toUpperCase()}`;
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    const payload = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    return { id, code: `${id}.${referenceVersion}.${payload}` };
+  }
+
+  function decodeReference(code) {
+    const match = /^(MM-[0-9A-F]{10})\.([1-9]\d*)\.([A-Za-z0-9_-]{1,10000})$/i.exec(code);
+    if (!match) throw new Error('Invalid reference');
+    const version = Number(match[2]);
+    if (version > referenceVersion) throw new Error('Unsupported reference version');
+    const bytes = Uint8Array.from(atob(match[3].replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0));
+    const raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid answers');
+    const data = collectAnswers(raw, version);
+    for (const step of activeSteps(data, version)) {
+      for (const field of visibleFields(step, data)) {
+        const value = data[field.key];
+        if (value === undefined && field.optional) continue;
+        if (typeof value !== 'string' || !value.trim()) throw new Error('Missing answer');
+        if (field.type === 'choice' && !Object.hasOwn(field.options, value)) throw new Error('Invalid choice');
+        if (field.type === 'number' && (!/^(0|[1-9]\d*)$/.test(value) || Number(value) > maxItemCount)) throw new Error('Invalid count');
+        if (field.max && value.length > field.max) throw new Error('Invalid length');
+        if (field.type === 'url' && !isBoothListing(value)) throw new Error('Invalid BOOTH listing');
+        if (field.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Invalid date');
+      }
+    }
+    return { id: match[1].toUpperCase(), data, version };
+  }
+
+  function answerRows(data, version = referenceVersion) {
+    return activeSteps(data, version).flatMap((step) => visibleFields(step, data).map((field) => {
+      const value = data[field.key];
+      if (value === undefined) return null;
+      if (field.key === 'deadline' && version < 3 && value !== 'flexible') {
+        return [step.title, value === 'rush' ? 'Under 2 weeks · +25%' : 'Fixed deadline, 2 weeks or longer'];
+      }
+      return [field.label || step.title, field.options ? field.options[value] : value];
+    })).filter(Boolean);
+  }
+
+  function showAnswerRows(list, rows) {
+    list.replaceChildren(...rows.flatMap(([label, answer]) => [make('dt', label), make('dd', answer)]));
+  }
+
+  function showResult() {
+    const data = collectAnswers(answers);
+    if (!completion || JSON.stringify(data) !== JSON.stringify(completion.data)) completion = { data, ...referenceFor(data) };
+    const quote = estimate(data);
+    const isManual = quote.amount === null;
+    byId('avatar-amount').textContent = isManual ? 'Contact Marshy' : `${quoteAmount(quote.amount)} USD`;
+    byId('avatar-estimate-note').textContent = isManual
+      ? 'A specific performance rank needs a manual quote. I’ll confirm feasibility and pricing in Discord.'
+      : data.custom === 'yes'
+        ? 'Custom-made assets are excluded from this estimate. I’ll confirm those costs and the final quote in Discord.'
+        : 'I’ll review your request and confirm the final quote in Discord.';
+    byId('avatar-breakdown').replaceChildren(...quote.lines.map(({ name, amount }) => {
+      const line = make('li');
+      line.append(make('span', name), make('strong', amount === null ? 'Ask Marshy' : amount === 0 ? 'Included' : quoteAmount(amount)));
+      return line;
+    }));
+    byId('avatar-reference').textContent = completion.id;
+    showAnswerRows(byId('avatar-answer-review'), answerRows(data));
+    byId('avatar-copy-status').textContent = '';
+    byId('avatar-copy-error').hidden = true;
+    byId('avatar-message').hidden = true;
+    byId('avatar-interview').hidden = true;
+    result.hidden = false;
+    byId('avatar-result-title').focus();
+  }
+
+  function discordMessage() {
+    const { data, id, code } = completion;
+    const { amount } = estimate(data);
+    return [
+      `**New avatar commission · ${id}**`,
+      `BOOTH model · ${data.model}`,
+      amount === null ? 'Estimate · Contact Marshy' : `Estimate · ${quoteAmount(amount)} USD`,
+      ...(data.custom === 'yes' ? ['Custom-made assets · Please quote separately'] : []),
+      'I’ve read the commission terms.',
+      `Full reference · \`${code}\``,
+    ].join('\n');
+  }
+
+  function downloadRequest(text) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = make('a');
+    link.href = url;
+    link.download = `${completion.id}.txt`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function advanceQuestion() {
+    if (position + 1 === activeSteps(answers).length) showResult();
+    else {
+      position += 1;
+      showQuestion();
+    }
+  }
+
+  avatarForm.addEventListener('input', ({ target }) => {
+    const next = target.value.trim();
+    answers[target.name] = target.type === 'number' && next && target.validity.valid ? String(target.valueAsNumber) : next;
+    target.setCustomValidity('');
+  });
+  avatarForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!inputs.length) return;
+    for (const { field, input } of inputs) {
+      const value = input.value.trim();
+      if (!value && !field.optional) input.setCustomValidity('Enter an answer to continue.');
+      if (field.type === 'url' && value && !isBoothListing(value)) input.setCustomValidity('Enter a BOOTH product listing link.');
+      if (!input.reportValidity()) return;
+    }
+    advanceQuestion();
+  });
+  byId('avatar-back').addEventListener('click', () => {
+    position -= 1;
+    showQuestion();
+  });
+  byId('avatar-edit-answers').addEventListener('click', () => {
+    messageVersion += 1;
+    position = 0;
+    showQuestion();
+  });
+  byId('avatar-agree').addEventListener('input', () => { byId('avatar-copy-error').hidden = true; });
+  byId('avatar-discord').textContent = discordUsername;
+  byId('avatar-copy').addEventListener('click', async () => {
+    if (!byId('avatar-agree').checked) {
+      byId('avatar-copy-error').hidden = false;
+      byId('avatar-agree').focus();
+      return;
+    }
+    const text = discordMessage();
+    const status = byId('avatar-copy-status');
+    if (text.length > 1950) {
+      downloadRequest(text);
+      status.textContent = `Attach ${completion.id}.txt in your DM to ${discordUsername}.`;
+      return;
+    }
+    const version = ++messageVersion;
+    const fallback = byId('avatar-message');
+    fallback.value = text;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      if (version !== messageVersion) return;
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+      try { copied = document.execCommand('copy'); } catch { /* The selected text can be copied manually. */ }
+    }
+    if (version !== messageVersion) return;
+    if (copied) byId('avatar-copy').focus();
+    fallback.hidden = copied;
+    status.textContent = copied ? `Request copied. Paste it in a DM to ${discordUsername}.`
+      : `Copy the message below, then paste it in a DM to ${discordUsername}.`;
+  });
+
+  byId('reference-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = byId('reference-input').value.trim();
+    const status = byId('reference-status');
+    const list = byId('reference-answers');
+    const full = input.match(/\bMM-[0-9A-F]{10}\.[1-9]\d*\.[A-Za-z0-9_-]+\b/i)?.[0];
+    const short = /^MM-[0-9A-F]{10}$/i.test(input) ? input.toUpperCase() : '';
+    let code = full;
+    if (!code && short) {
+      try { code = localStorage.getItem(`marshymellow-avatar:${short}`); } catch { /* The full reference still works. */ }
+    }
+    try {
+      const { id, data, version } = decodeReference(code || '');
+      try { localStorage.setItem(`marshymellow-avatar:${id}`, code); } catch { /* Storage is optional. */ }
+      const { amount } = estimate(data, version);
+      status.textContent = `${id} · ${amount === null ? 'Contact Marshy' : `${quoteAmount(amount)} USD estimated`}`;
+      showAnswerRows(list, answerRows(data, version));
+      list.hidden = false;
+    } catch {
+      list.hidden = true;
+      list.replaceChildren();
+      status.textContent = short ? 'This reference is new to this browser. Paste the full code or Discord message to open it.'
+        : 'I couldn’t read that reference. Paste the full code or Discord message.';
+    }
+  });
+
+  function showRequestTab(other) {
+    byId('avatar-questionnaire').hidden = other;
+    byId('commission-form').hidden = !other;
+    byId('services-mobile-estimate').hidden = !other;
+    byId(other ? 'other-tab' : 'avatar-tab').setAttribute('aria-current', 'page');
+    byId(other ? 'avatar-tab' : 'other-tab').removeAttribute('aria-current');
+  }
+
+  function followHash() {
+    if (['#commission-form', '#terms', '#review', '#services'].includes(location.hash)) showRequestTab(true);
+    if (['', '#avatar-questionnaire', '#avatar-terms'].includes(location.hash)) showRequestTab(false);
+    if (location.hash === '#avatar-terms') byId('avatar-terms').open = true;
+    if (location.hash === '#reference-reader') reader.open = true;
+  }
+  const themeSwitch = byId('theme-switch');
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#eaf8ff' : '#111827';
+    themeSwitch.textContent = theme === 'dark' ? '☀' : '☾';
+    themeSwitch.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    themeSwitch.setAttribute('aria-label', themeSwitch.title);
+  }
+  if (themeSwitch) {
+    let theme = 'dark';
+    try { if (localStorage.getItem('marshymellow-theme') === 'light') theme = 'light'; } catch { /* The default theme still works. */ }
+    applyTheme(theme);
+    themeSwitch.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme(theme);
+      try { localStorage.setItem('marshymellow-theme', theme); } catch { /* The theme still works without storage. */ }
+    });
+  }
+  byId('avatar-tab').addEventListener('click', () => showRequestTab(false));
+  byId('other-tab').addEventListener('click', () => showRequestTab(true));
+  document.querySelector('a[href="#avatar-terms"]').addEventListener('click', () => { byId('avatar-terms').open = true; });
+  document.querySelector('a[href="#reference-reader"]').addEventListener('click', () => { reader.open = true; });
+  window.addEventListener('hashchange', followHash);
+  showQuestion(false);
+  followHash();
+})();

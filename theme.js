@@ -96,7 +96,7 @@
       ["index.html#about", "About"], ["index.html#pictures", "Pictures"],
       ["index.html#tos", "Marshys TOS"], ["approved.html", "Approved"],
       ["headset.html", "Headset"], ["games.html", "Games"],
-      ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"],
+      ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"], ["commissions.html", "Commissions"],
       ["donate.html", "Pay Tribute"]
     ];
     function destinationKey(href) {
