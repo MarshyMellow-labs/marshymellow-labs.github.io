@@ -1,5 +1,5 @@
 (() => {
-  const referenceVersion = 13;
+  const referenceVersion = 14;
   const discordCopyLimit = 1950;
   const referenceApi = document.querySelector('meta[name="commission-reference-api"]')?.content;
   const referenceKey = document.querySelector('meta[name="commission-reference-browser-key"]')?.content;
@@ -141,6 +141,12 @@
     return step;
   });
   const currentStandardSteps = standardSteps.flatMap((step) => {
+    if (step.fields.some((field) => field.key === 'notes')) {
+      return [
+        { ...step, throughVersion: 13 },
+        { ...step, sinceVersion: 14, fields: step.fields.filter((field) => field.key !== 'customDetails') },
+      ];
+    }
     switch (step.fields[0].key) {
       case 'outfits': return [{
         title: 'How many outfits do you want to add to the avatar?',
@@ -162,6 +168,15 @@
         { ...step, throughVersion: 12 },
         { ...step, title: 'Do you want NSFW textures, shape keys, and basic SPS?', sinceVersion: 13 },
       ];
+      case 'custom': return [step, {
+        title: 'What custom asset would you like?',
+        when: (answer) => answer.custom === 'yes',
+        sinceVersion: 14,
+        fields: [{
+          key: 'customDetails', type: 'textarea', label: 'Describe the asset', max: 650, optional: true,
+          placeholder: 'Tell me what you’d like made, how it should look, and what it should do.',
+        }],
+      }];
       case 'gimmicks': return [step, {
         title: 'How many custom gestures do you want?',
         hint: `Most models come with default gestures. If you want specific gestures added, they cost $${rates.gestures} each. Enter 0 if you don’t need any custom gestures.`,
