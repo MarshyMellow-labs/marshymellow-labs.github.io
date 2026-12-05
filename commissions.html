@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="commission-reference-api" content="https://hnqrptrfxxtuxhawyvge.supabase.co/functions/v1/avatar-commission-references">
+  <meta name="commission-reference-browser-key" content="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhucXJwdHJmeHh0dXhoYXd5dmdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Njc2MTgsImV4cCI6MjA5NzA0MzYxOH0.iLzvSW3sv4pfeUU_0c_G4C4LnqP4-WQ8xgsfCZplgj4">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="Build an estimate for a Marshymellow VRChat avatar commission or avatar service.">
   <title>Commissions · Marshymellow</title>
@@ -16,7 +18,7 @@
   <link rel="stylesheet" href="commissions.css">
   <script src="marshy-delights.js?v=20260905-15" defer></script>
   <script src="commissions.js" defer></script>
-  <script src="avatar-questionnaire.js?v=20261205-2" defer></script>
+  <script src="avatar-questionnaire.js?v=20261205-4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#request-options">Skip to commission options</a>
@@ -77,6 +79,8 @@
         <p class="avatar-note" id="avatar-estimate-note"></p>
         <ul id="avatar-breakdown" class="avatar-breakdown"></ul>
         <p class="avatar-reference-label">Reference number <strong id="avatar-reference"></strong></p>
+        <p id="avatar-share-status" class="avatar-note" role="status" hidden></p>
+        <button id="avatar-save-again" type="button" class="secondary-button" hidden>Retry saving reference</button>
         <p class="avatar-note">Send the copied request to <strong id="avatar-discord"></strong> on Discord. Attach any reference pictures in the DM.</p>
         <details class="avatar-review">
           <summary>Review your answers</summary>
@@ -85,12 +89,13 @@
         <label class="inline-check avatar-agreement"><input id="avatar-agree" type="checkbox"><span>I’ve read the <a href="#avatar-terms">commission terms</a>.</span></label>
         <p id="avatar-copy-error" class="error" role="status" hidden>Read and accept the commission terms before copying your request.</p>
         <div class="interview-actions result-actions">
+          <button id="avatar-copy-reference" type="button" class="secondary-button" hidden>Copy reference number</button>
           <button id="avatar-copy" type="button" class="primary-button">Copy Discord request</button>
           <a class="secondary-button" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Open Discord</a>
           <button id="avatar-edit-answers" type="button" class="text-button">Edit answers</button>
         </div>
         <p id="avatar-copy-status" class="copy-status avatar-note" role="status"></p>
-        <textarea id="avatar-message" aria-label="Discord request" rows="5" readonly hidden></textarea>
+        <textarea id="avatar-message" aria-label="Text to copy" rows="5" readonly hidden></textarea>
       </section>
       <details class="panel avatar-side" id="avatar-terms">
         <summary>Commission terms</summary>
@@ -98,7 +103,7 @@
           <li><strong>Base and references.</strong> Choose a BOOTH avatar base. Gumroad models aren’t accepted. Share clear references, ideally with BOOTH links. Missing references may affect the quote or whether I can accept the request.</li>
           <li><strong>Final quote and payment.</strong> I’ll confirm the scope and final price in USD on Discord. You’ll pay 50% upfront before I start. The remaining 50% is due once your avatar is complete and you’ve seen the finished result. I’ll send the files after I receive the final payment.</li>
           <li><strong>Alterations.</strong> After you’ve seen the finished avatar, you can request one free alteration before making the final payment. Any further alterations are charged based on the size of each edit.</li>
-          <li><strong>Timing.</strong> Standard avatar commissions usually take up to 3 weeks from the upfront payment. Accepted rush commissions take up to 1 week and add 20%. No-rush commissions get 5% off and may be queued behind other projects. They’ll still be completed within 6 weeks of the upfront payment.</li>
+          <li><strong>Timing.</strong> From the upfront payment, standard commissions take up to 3 weeks and accepted rush commissions take up to 1 week. Rush adds 20%. No-rush commissions get 5% off and take up to 6 weeks. They may be queued behind other projects.</li>
           <li><strong>Promotional pictures.</strong> I’ll only use pictures of your avatar for promotion if you give permission in your request.</li>
         </ul>
       </details>
@@ -184,7 +189,7 @@
     </form>
     <details id="reference-reader" class="panel reference-reader">
       <summary>Open an avatar request</summary>
-      <p class="avatar-note">Paste the Discord message or full reference code to see the answers. Short reference numbers work for requests you’ve already opened in this browser.</p>
+      <p id="reference-reader-note" class="avatar-note">Paste the full Discord request or reference code to see the answers. When you open it, the short reference number is saved in this browser for future lookups.</p>
       <form id="reference-form" class="reference-form">
         <label for="reference-input">Discord message or reference</label>
         <textarea id="reference-input" rows="3" required spellcheck="false"></textarea>

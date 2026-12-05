@@ -1,5 +1,14 @@
 (() => {
-  const referenceVersion = 11;
+  const referenceVersion = 13;
+  const discordCopyLimit = 1950;
+  const referenceApi = document.querySelector('meta[name="commission-reference-api"]')?.content;
+  const referenceKey = document.querySelector('meta[name="commission-reference-browser-key"]')?.content;
+  const sharedReferences = Boolean(referenceApi && referenceKey);
+  const referenceAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const sharedIdSource = `MM-[${referenceAlphabet}]{5}(?:-[${referenceAlphabet}]{5}){3}`;
+  const refIdSource = `(?:${sharedIdSource}|MM-[0-9A-F]{10})`;
+  const fullReferenceSource = `(${refIdSource})\\.([1-9]\\d*)\\.([A-Za-z0-9_-]{1,32768})`;
+  const fullReferencePattern = new RegExp(`^${fullReferenceSource}$`, 'i');
   const rates = {
     base: 40, fallback: 100,
     extraOutfit: 20,
@@ -15,6 +24,7 @@
   const previousOutfitPrices = { none: 0, few: 0, several: 40, many: 80 };
   const deadlineHints = {
     rush: 'Completed within 1 week of the upfront payment once the rush request is accepted.',
+    standard: 'Completed within 3 weeks of the upfront payment.',
     flexible: 'May be queued behind other projects. Completed within 6 weeks of the upfront payment.',
   };
   const yesNo = { yes: 'Yes', no: 'No' };
@@ -74,7 +84,7 @@
     {
       title: 'Do you need advanced SPS features?',
       when: (answer) => answer.sps === 'yes',
-      hint: 'For example, sounds or penetrator features.',
+      hint: 'For example, sounds, penetrators or bulge features.',
       fields: [{ key: 'advancedSps', type: 'choice', options: yesNo }],
     },
     {
@@ -93,7 +103,7 @@
     {
       title: 'When do you need your avatar finished?',
       fields: [
-        { key: 'deadline', type: 'choice', options: { rush: 'Rush · within 1 week', standard: 'Fixed deadline, more than 1 week', flexible: 'No rush' } },
+        { key: 'deadline', type: 'choice', options: { rush: 'Rush · within 1 week', standard: 'Standard · up to 3 weeks', flexible: 'No rush · up to 6 weeks' } },
         { key: 'date', type: 'date', label: 'Requested date', optional: true, when: (answer) => ['rush', 'standard'].includes(answer.deadline) },
       ],
     },
@@ -103,7 +113,7 @@
     },
     {
       title: 'What else should I know about your avatar?',
-      hint: 'Add colour choices, reference links, and the names of any outfits or gimmicks you want. Attach pictures in Discord.',
+      hint: 'Add reference links, colours, and any outfits or gimmicks you have in mind. Attach pictures in Discord.',
       fields: [{ key: 'notes', type: 'textarea', label: 'References and notes', max: 650, optional: true }],
     },
   ];
@@ -121,7 +131,13 @@
   const standardSteps = previousStandardSteps.map((step) => {
     const [field] = step.fields;
     if (field.type === 'choice') return { ...step, fields: [field] };
-    if (field.key === 'notes') return { ...step, fields: [...optionalDetails, field] };
+    if (field.key === 'notes') return {
+      ...step, fields: [
+        ...optionalDetails,
+        { key: 'referenceLinks', type: 'textarea', label: 'Reference links', placeholder: 'Paste BOOTH or image links, one per line', rows: 3, max: 2000, optional: true, sinceVersion: 12 },
+        { ...field, label: 'Notes' },
+      ],
+    };
     return step;
   });
   const currentStandardSteps = standardSteps.flatMap((step) => {
@@ -139,8 +155,13 @@
       case 'textures': return [step, {
         title: 'Do you want the NSFW textures and shape keys?',
         sinceVersion: 5,
+        throughVersion: 12,
         fields: [{ key: 'nsfwTextures', type: 'choice', options: yesNo }],
       }];
+      case 'sps': return [
+        { ...step, throughVersion: 12 },
+        { ...step, title: 'Do you want NSFW textures, shape keys, and basic SPS?', sinceVersion: 13 },
+      ];
       case 'gimmicks': return [step, {
         title: 'How many custom gestures do you want?',
         hint: `$${rates.gestures} per custom gesture. Enter 0 if you don’t need any.`,
@@ -161,6 +182,7 @@
   let position = 0;
   let completion = null;
   let messageVersion = 0;
+  let lookupVersion = 0;
 
   function activeSteps(data, version = referenceVersion) {
     const hasPerformanceRequirement = data.performance === 'yes';
@@ -170,9 +192,12 @@
       faceTrackingStep,
       ...(hasPerformanceRequirement ? [] : version < 4 ? standardSteps : currentStandardSteps),
     ];
-    return steps.filter((step) => version >= (step.sinceVersion ?? 1) && (!step.when || step.when(data)));
+    return steps.filter((step) => version >= (step.sinceVersion ?? 1)
+      && version <= (step.throughVersion ?? referenceVersion) && (!step.when || step.when(data)));
   }
-  const visibleFields = (step, data) => step.fields.filter((field) => !field.when || field.when(data));
+  const visibleFields = (step, data, version = referenceVersion) => step.fields.filter(
+    (field) => version >= (field.sinceVersion ?? 1) && (!field.when || field.when(data)),
+  );
   const quoteAmount = formatPrice;
   const costAfterFirst = (count, unitPrice) => Math.max(0, count - 1) * unitPrice;
   const physBoneCost = (count, prices) => prices.bodyPhysBones + costAfterFirst(count, prices.extraPhysBoneOutfit);
@@ -249,8 +274,9 @@
     input.id = id;
     input.name = field.key;
     input.required = !field.optional;
-    if (field.type === 'textarea') input.rows = 5;
+    if (field.type === 'textarea') input.rows = field.rows ?? 5;
     else input.type = field.type;
+    if (field.key === 'referenceLinks') input.spellcheck = false;
     if (field.placeholder) input.placeholder = field.placeholder;
     if (field.max) input.maxLength = field.max;
     if (field.type === 'number') {
@@ -291,6 +317,9 @@
       details.append(...step.details.map((detail) => make('li', detail)));
       group.append(details);
     }
+    if (sharedReferences && position + 1 === path.length) {
+      group.append(make('p', 'Your answers will be saved online. Anyone with the reference number can open them.', 'avatar-note'));
+    }
     inputs.length = 0;
     for (const field of visibleFields(step, answers)) renderField(field, group);
     question.replaceChildren(group);
@@ -306,7 +335,7 @@
   }
 
   function collectAnswers(data, version = referenceVersion) {
-    return Object.fromEntries(activeSteps(data, version).flatMap((step) => visibleFields(step, data))
+    return Object.fromEntries(activeSteps(data, version).flatMap((step) => visibleFields(step, data, version))
       .filter(({ key }) => data[key] !== undefined && data[key] !== '')
       .map(({ key }) => [key, data[key]]));
   }
@@ -333,7 +362,7 @@
     if (data.nsfwTextures === 'yes') item('NSFW textures and shape keys', prices.nsfwTextures);
     if (Number(data.gimmicks)) item(`Gimmicks × ${data.gimmicks}`, prices.gimmicks * Number(data.gimmicks));
     if (Number(data.gestures)) item(`Custom gestures × ${data.gestures}`, prices.gestures * Number(data.gestures));
-    if (data.sps === 'yes') item('SPS', prices.sps);
+    if (data.sps === 'yes') item(version >= 13 ? 'NSFW textures, shape keys, and basic SPS' : 'SPS', prices.sps);
     if (data.advancedSps === 'yes') item('Advanced SPS features', prices.advancedSps);
     if (data.custom === 'yes') item('Custom-made assets', null);
     if (data.optimise === 'yes') item('Advanced optimisation', prices.optimise);
@@ -348,15 +377,17 @@
   }
 
   function referenceFor(data) {
-    const digits = Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) => byte.toString(16).padStart(2, '0'));
-    const id = `MM-${digits.join('').toUpperCase()}`;
+    const digits = sharedReferences
+      ? Array.from(crypto.getRandomValues(new Uint8Array(20)), (byte) => referenceAlphabet[byte & 31]).join('').match(/.{5}/g).join('-')
+      : Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const id = `MM-${digits}`;
     const bytes = new TextEncoder().encode(JSON.stringify(data));
     const payload = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
     return { id, code: `${id}.${referenceVersion}.${payload}` };
   }
 
   function decodeReference(code) {
-    const match = /^(MM-[0-9A-F]{10})\.([1-9]\d*)\.([A-Za-z0-9_-]{1,10000})$/i.exec(code);
+    const match = fullReferencePattern.exec(code);
     if (!match) throw new Error('Invalid reference');
     const version = Number(match[2]);
     if (version > referenceVersion) throw new Error('Unsupported reference version');
@@ -365,7 +396,7 @@
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid answers');
     const data = collectAnswers(raw, version);
     for (const step of activeSteps(data, version)) {
-      for (const field of visibleFields(step, data)) {
+      for (const field of visibleFields(step, data, version)) {
         const value = data[field.key];
         if (value === undefined && field.optional) continue;
         if (typeof value !== 'string' || !value.trim()) throw new Error('Missing answer');
@@ -380,18 +411,38 @@
   }
 
   function answerRows(data, version = referenceVersion) {
-    return activeSteps(data, version).flatMap((step) => visibleFields(step, data).map((field) => {
+    return activeSteps(data, version).flatMap((step) => visibleFields(step, data, version).map((field) => {
       const value = data[field.key];
       if (value === undefined) return null;
       if (field.key === 'deadline' && version < 3 && value !== 'flexible') {
         return [step.title, value === 'rush' ? 'Under 2 weeks · +25%' : 'Fixed deadline, 2 weeks or longer'];
       }
-      return [field.label || step.title, field.options ? field.options[value] : value];
+      return [field.label || step.title, field.options ? field.options[value] : value, field.key === 'referenceLinks' || field.key === 'notes'];
     })).filter(Boolean);
   }
 
   function showAnswerRows(list, rows) {
-    list.replaceChildren(...rows.flatMap(([label, answer]) => [make('dt', label), make('dd', answer)]));
+    list.replaceChildren(...rows.flatMap(([label, answer, withLinks]) => {
+      const description = make('dd');
+      if (withLinks) {
+        for (const part of answer.split(/(https?:\/\/[^\s<>"`]+)/gi)) {
+          if (!/^https?:\/\//i.test(part)) {
+            description.append(part);
+            continue;
+          }
+          let url;
+          try { url = new URL(part); } catch { description.append(part); continue; }
+          const link = make('a', part);
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          description.append(link);
+        }
+      } else {
+        description.textContent = answer;
+      }
+      return [make('dt', label), description];
+    }));
   }
 
   function showResult() {
@@ -410,7 +461,7 @@
       line.append(make('span', name), make('strong', amount === null ? 'Ask Marshy' : amount === 0 ? 'Included' : quoteAmount(amount)));
       return line;
     }));
-    byId('avatar-reference').textContent = completion.id;
+    renderReference();
     showAnswerRows(byId('avatar-answer-review'), answerRows(data));
     byId('avatar-copy-status').textContent = '';
     byId('avatar-copy-error').hidden = true;
@@ -418,19 +469,68 @@
     byId('avatar-interview').hidden = true;
     result.hidden = false;
     byId('avatar-result-title').focus();
+    if (sharedReferences && !completion.saved && !completion.saving) saveReference(completion);
+  }
+
+  async function requestReference(action, reference, code) {
+    const response = await fetch(referenceApi, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${referenceKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, reference, code }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (action === 'open' && response.status === 404) return null;
+    if (!response.ok) throw new Error('Reference service unavailable');
+    return response.json();
+  }
+
+  function renderReference() {
+    const { id, saved, saving, failed } = completion;
+    const status = byId('avatar-share-status');
+    byId('avatar-reference').textContent = !sharedReferences || saved ? id : saving ? 'Saving…' : 'Pending';
+    byId('avatar-copy-reference').hidden = !saved;
+    byId('avatar-save-again').hidden = !failed || saving;
+    status.hidden = !sharedReferences;
+    status.textContent = saved ? 'This number opens the request on any device.'
+      : failed && !saving ? 'Couldn’t save the shareable number. You can retry or send the full Discord request.'
+        : 'Saving your shareable reference.';
+    const copy = byId('avatar-copy');
+    copy.disabled = Boolean(saving);
+    copy.textContent = discordMessage().length > discordCopyLimit ? 'Download Discord request' : 'Copy Discord request';
+  }
+
+  async function saveReference(request) {
+    request.saving = true;
+    request.failed = false;
+    renderReference();
+    try {
+      const saved = await requestReference('save', request.id, request.code);
+      if (saved.reference !== request.id) throw new Error('Unexpected reference');
+      request.saved = true;
+    } catch {
+      request.failed = true;
+    } finally {
+      request.saving = false;
+      if (completion === request && !result.hidden) renderReference();
+    }
   }
 
   function discordMessage() {
-    const { data, id, code } = completion;
+    const { data, id, code, saved } = completion;
     const { amount } = estimate(data);
-    return [
+    const lines = [
       `**New avatar commission · ${id}**`,
       `BOOTH model · ${data.model}`,
       amount === null ? 'Estimate · Contact Marshy' : `Estimate · ${quoteAmount(amount)} USD`,
       ...(data.custom === 'yes' ? ['Custom-made assets · Please quote separately'] : []),
       'I’ve read the commission terms.',
-      `Full reference · \`${code}\``,
-    ].join('\n');
+    ];
+    const fullReference = saved ? [] : [`Full reference · \`${code}\``];
+    if (data.referenceLinks) {
+      const withLinks = [...lines, 'Reference links', data.referenceLinks, ...fullReference].join('\n');
+      if (withLinks.length <= discordCopyLimit) return withLinks;
+    }
+    return [...lines, ...fullReference].join('\n');
   }
 
   function downloadRequest(text) {
@@ -478,19 +578,15 @@
   });
   byId('avatar-agree').addEventListener('input', () => { byId('avatar-copy-error').hidden = true; });
   byId('avatar-discord').textContent = discordUsername;
-  byId('avatar-copy').addEventListener('click', async () => {
-    if (!byId('avatar-agree').checked) {
-      byId('avatar-copy-error').hidden = false;
-      byId('avatar-agree').focus();
-      return;
-    }
-    const text = discordMessage();
-    const status = byId('avatar-copy-status');
-    if (text.length > 1950) {
-      downloadRequest(text);
-      status.textContent = `Attach ${completion.id}.txt in your DM to ${discordUsername}.`;
-      return;
-    }
+  byId('avatar-save-again').addEventListener('click', () => { if (completion && !completion.saving) saveReference(completion); });
+  byId('avatar-copy-reference').addEventListener('click', async (event) => {
+    const copied = await copyAvatarText(completion.id, event.currentTarget);
+    if (copied === null) return;
+    byId('avatar-copy-status').textContent = copied ? 'Reference number copied. Share it with anyone who needs to open the request.'
+      : 'Copy the reference number from the box below.';
+  });
+
+  async function copyAvatarText(text, button) {
     const version = ++messageVersion;
     const fallback = byId('avatar-message');
     fallback.value = text;
@@ -499,40 +595,85 @@
       await navigator.clipboard.writeText(text);
       copied = true;
     } catch {
-      if (version !== messageVersion) return;
+      if (version !== messageVersion) return null;
       fallback.hidden = false;
       fallback.focus();
       fallback.select();
       try { copied = document.execCommand('copy'); } catch { /* The selected text can be copied manually. */ }
     }
-    if (version !== messageVersion) return;
-    if (copied) byId('avatar-copy').focus();
+    if (version !== messageVersion) return null;
+    if (copied) button.focus();
     fallback.hidden = copied;
+    return copied;
+  }
+
+  byId('avatar-copy').addEventListener('click', async () => {
+    if (!byId('avatar-agree').checked) {
+      byId('avatar-copy-error').hidden = false;
+      byId('avatar-agree').focus();
+      return;
+    }
+    const text = discordMessage();
+    const status = byId('avatar-copy-status');
+    if (text.length > discordCopyLimit) {
+      downloadRequest(text);
+      status.textContent = `Attach ${completion.id}.txt in your DM to ${discordUsername}.`;
+      return;
+    }
+    const copied = await copyAvatarText(text, byId('avatar-copy'));
+    if (copied === null) return;
     status.textContent = copied ? `Request copied. Paste it in a DM to ${discordUsername}.`
       : `Copy the message below, then paste it in a DM to ${discordUsername}.`;
   });
 
-  byId('reference-form').addEventListener('submit', (event) => {
+  if (sharedReferences) {
+    byId('reference-reader-note').textContent = 'Enter a shared reference number from any device, or paste a Discord request or full reference code.';
+  }
+  byId('reference-form').addEventListener('submit', async (event) => {
     event.preventDefault();
+    const lookup = ++lookupVersion;
     const input = byId('reference-input').value.trim();
     const status = byId('reference-status');
     const list = byId('reference-answers');
-    const full = input.match(/\bMM-[0-9A-F]{10}\.[1-9]\d*\.[A-Za-z0-9_-]+\b/i)?.[0];
+    const full = input.match(new RegExp(`\\b${fullReferenceSource}`, 'i'))?.[0];
+    const sharedId = input.match(new RegExp(`\\b${sharedIdSource}\\b`, 'i'))?.[0].toUpperCase();
     const short = /^MM-[0-9A-F]{10}$/i.test(input) ? input.toUpperCase() : '';
     let code = full;
     if (!code && short) {
       try { code = localStorage.getItem(`marshymellow-avatar:${short}`); } catch { /* The full reference still works. */ }
     }
+    list.hidden = true;
+    list.replaceChildren();
     try {
+      if (!code && sharedId) {
+        if (!sharedReferences) {
+          status.textContent = 'Open this reference number on the live MarshyMellow commissions page.';
+          return;
+        }
+        status.textContent = 'Looking up this request…';
+        const stored = await requestReference('open', sharedId);
+        if (lookup !== lookupVersion) return;
+        if (!stored) {
+          status.textContent = 'Reference not found. Check the number and try again.';
+          return;
+        }
+        if (stored.reference !== sharedId) throw new Error('Unexpected reference');
+        code = stored.code;
+      }
       const { id, data, version } = decodeReference(code || '');
-      try { localStorage.setItem(`marshymellow-avatar:${id}`, code); } catch { /* Storage is optional. */ }
+      if (!sharedId) {
+        try { localStorage.setItem(`marshymellow-avatar:${id}`, code); } catch { /* Storage is optional. */ }
+      }
       const { amount } = estimate(data, version);
       status.textContent = `${id} · ${amount === null ? 'Contact Marshy' : `${quoteAmount(amount)} USD estimated`}`;
       showAnswerRows(list, answerRows(data, version));
       list.hidden = false;
     } catch {
-      list.hidden = true;
-      list.replaceChildren();
+      if (lookup !== lookupVersion) return;
+      if (sharedId && !full) {
+        status.textContent = 'The reference service is unavailable. Try again shortly.';
+        return;
+      }
       status.textContent = short ? 'This reference is new to this browser. Paste the full code or Discord message to open it.'
         : 'I couldn’t read that reference. Paste the full code or Discord message.';
     }
