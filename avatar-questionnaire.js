@@ -74,7 +74,7 @@
     },
     {
       title: 'How many gimmicks or systems do you want?',
-      hint: `$${rates.gimmicks} per gimmick. Examples include RKS, a grab system, friends-only toggles, collider jump, particle effects or other asset gimmicks. Enter 0 for none.`,
+      hint: `$${rates.gimmicks} per gimmick. Examples include RKS, a grab system, friends-only toggles, collider jump, particle effects, a PhysBone tongue, hairpins, a heart rate monitor, or other asset gimmicks. Enter 0 for none.`,
       fields: [{ key: 'gimmicks', type: 'number', label: 'Number of gimmicks' }],
     },
     {
