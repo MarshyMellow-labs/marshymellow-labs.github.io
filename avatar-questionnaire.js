@@ -1,5 +1,5 @@
 (() => {
-  const referenceVersion = 15;
+  const referenceVersion = 16;
   const discordCopyLimit = 1950;
   const referenceApi = document.querySelector('meta[name="commission-reference-api"]')?.content;
   const referenceKey = document.querySelector('meta[name="commission-reference-browser-key"]')?.content;
@@ -15,7 +15,7 @@
     blender: { none: 30, few: 30, several: 50, many: 70 },
     blenderBase: 30, extraBlenderOutfit: 10,
     bodyPhysBones: 30, extraPhysBoneOutfit: 10,
-    textures: 20, nsfwTextures: 10, gimmicks: 20, gestures: 10, faceTracking: 20, sps: 20, advancedSps: 40, optimise: 50,
+    textures: 25, nsfwTextures: 10, gimmicks: 20, gestures: 10, faceTracking: 20, sps: 20, advancedSps: 40, optimise: 50,
     rush: 0.20, flexible: -0.05, promo: -10,
   };
   const previousRates = { ...rates, extraOutfit: 30, blenderBase: 40 };
@@ -371,7 +371,7 @@
     if (data.blender === 'yes') item('Blender work', blenderCost(data.outfits, prices, version));
     const textureCount = Number(data.textures);
     if (textureCount > 0) {
-      const textureRate = version < 15 ? 30 : prices.textures;
+      const textureRate = version < 15 ? 30 : version === 15 ? 20 : prices.textures;
       const textureCost = version < 8 ? textureCount * textureRate : costAfterFirst(textureCount, textureRate);
       item(`Outfit texture edits × ${textureCount}`, textureCost);
     }
