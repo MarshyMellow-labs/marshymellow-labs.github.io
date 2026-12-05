@@ -164,7 +164,7 @@
       ];
       case 'gimmicks': return [step, {
         title: 'How many custom gestures do you want?',
-        hint: `$${rates.gestures} per custom gesture. Enter 0 if you don’t need any.`,
+        hint: `Most models come with default gestures. If you want specific gestures added, they cost $${rates.gestures} each. Enter 0 if you don’t need any custom gestures.`,
         sinceVersion: 10,
         fields: [{ key: 'gestures', type: 'number', label: 'Number of custom gestures' }],
       }];
