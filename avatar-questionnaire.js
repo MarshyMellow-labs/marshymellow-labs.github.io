@@ -1,5 +1,5 @@
 (() => {
-  const referenceVersion = 16;
+  const referenceVersion = 17;
   const discordCopyLimit = 1950;
   const referenceApi = document.querySelector('meta[name="commission-reference-api"]')?.content;
   const referenceKey = document.querySelector('meta[name="commission-reference-browser-key"]')?.content;
@@ -113,7 +113,7 @@
     },
     {
       title: 'What else should I know about your avatar?',
-      hint: 'Add reference links, colours, and any outfits or gimmicks you have in mind. Attach pictures in Discord.',
+      hint: 'Add a theme, colour palette, reference links, and any outfits or gimmicks you have in mind. Attach pictures in Discord.',
       fields: [{ key: 'notes', type: 'textarea', label: 'References and notes', max: 650, optional: true }],
     },
   ];
@@ -134,6 +134,8 @@
     if (field.key === 'notes') return {
       ...step, fields: [
         ...optionalDetails,
+        { key: 'theme', type: 'text', label: 'Theme', placeholder: 'For example, pastel, gothic, or cyberpunk', max: 120, optional: true, sinceVersion: 17 },
+        { key: 'colourPalette', type: 'text', label: 'Colour palette', placeholder: 'For example, lavender, silver, and #F4EFFF', max: 160, optional: true, sinceVersion: 17 },
         { key: 'referenceLinks', type: 'textarea', label: 'Reference links', placeholder: 'Paste BOOTH or image links, one per line', rows: 3, max: 2000, optional: true, sinceVersion: 12 },
         { ...field, label: 'Notes' },
       ],
@@ -537,6 +539,8 @@
     const lines = [
       `**New avatar commission · ${id}**`,
       `BOOTH model · ${data.model}`,
+      ...(data.theme ? [`Theme · ${data.theme}`] : []),
+      ...(data.colourPalette ? [`Colour palette · ${data.colourPalette}`] : []),
       amount === null ? 'Estimate · Contact Marshy' : `Estimate · ${quoteAmount(amount)} USD`,
       ...(data.custom === 'yes' ? ['Custom-made assets · Please quote separately'] : []),
       'I’ve read the commission terms.',
