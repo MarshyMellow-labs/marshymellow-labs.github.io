@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="commissions.css">
   <script src="marshy-delights.js?v=20260905-15" defer></script>
   <script src="commissions.js" defer></script>
-  <script src="avatar-questionnaire.js?v=20261205-4" defer></script>
+  <script src="avatar-questionnaire.js?v=20261205-5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#request-options">Skip to commission options</a>
@@ -48,7 +48,7 @@
         <p>New VRChat avatars and services for existing avatars. Pick what you’d like and send me your ideas on Discord.</p>
         <div class="commission-hero-actions">
           <a href="#request-options" class="hero-link">Build your request</a>
-          <a href="#reference-reader" class="secondary-button">Open a request</a>
+          <a href="#reference-reader" class="secondary-button">Open a reference</a>
         </div>
       </div>
     </section>
@@ -188,12 +188,11 @@
       </aside>
     </form>
     <details id="reference-reader" class="panel reference-reader">
-      <summary>Open an avatar request</summary>
-      <p id="reference-reader-note" class="avatar-note">Paste the full Discord request or reference code to see the answers. When you open it, the short reference number is saved in this browser for future lookups.</p>
+      <summary>Open a reference</summary>
       <form id="reference-form" class="reference-form">
-        <label for="reference-input">Discord message or reference</label>
+        <label for="reference-input">Paste your reference number here.</label>
         <textarea id="reference-input" rows="3" required spellcheck="false"></textarea>
-        <button class="secondary-button" type="submit">Open request</button>
+        <button class="secondary-button" type="submit">Open reference</button>
       </form>
       <p id="reference-status" class="avatar-note" role="status"></p>
       <dl id="reference-answers" class="answer-list" hidden></dl>

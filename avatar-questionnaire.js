@@ -626,9 +626,6 @@
       : `Copy the message below, then paste it in a DM to ${discordUsername}.`;
   });
 
-  if (sharedReferences) {
-    byId('reference-reader-note').textContent = 'Enter a shared reference number from any device, or paste a Discord request or full reference code.';
-  }
   byId('reference-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const lookup = ++lookupVersion;
@@ -674,8 +671,8 @@
         status.textContent = 'The reference service is unavailable. Try again shortly.';
         return;
       }
-      status.textContent = short ? 'This reference is new to this browser. Paste the full code or Discord message to open it.'
-        : 'I couldn’t read that reference. Paste the full code or Discord message.';
+      status.textContent = short ? 'Paste the full code for this older reference.'
+        : 'Check the reference number and try again.';
     }
   });
 
