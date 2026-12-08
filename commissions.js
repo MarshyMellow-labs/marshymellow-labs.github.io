@@ -20,8 +20,8 @@ function isBoothListing(value) {
     { id: 'optimise', name: 'Optimise your avatar', price: 50 },
     { id: 'gimmicks', name: 'Add gimmicks', price: 20, quantity: { label: 'Number of gimmicks', unit: 'each' } },
     { id: 'textures', name: 'Texture edits', price: 25, description: 'Contact me for more information.', quantity: { label: 'Number of outfits to edit', unit: 'per outfit' }, needsReference: true },
-    { id: 'basic-sps', name: 'Add SPS', price: 20 },
-    { id: 'sps', name: 'Add advanced SPS system', price: 40 },
+    { id: 'basic-sps', name: 'Add SPS', price: 25 },
+    { id: 'sps', name: 'Add advanced SPS system', price: 50 },
     { id: 'fallback', name: 'Create a fallback avatar', price: 100 },
     { id: 'custom-item', name: 'Custom-modelled assets, props or clothing', price: null, needsReference: true, standalone: true },
   ];

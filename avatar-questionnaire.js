@@ -1,5 +1,5 @@
 (() => {
-  const referenceVersion = 17;
+  const referenceVersion = 18;
   const discordCopyLimit = 1950;
   const referenceApi = document.querySelector('meta[name="commission-reference-api"]')?.content;
   const referenceKey = document.querySelector('meta[name="commission-reference-browser-key"]')?.content;
@@ -9,7 +9,7 @@
   const refIdSource = `(?:${sharedIdSource}|MM-[0-9A-F]{10})`;
   const fullReferenceSource = `(${refIdSource})\\.([1-9]\\d*)\\.([A-Za-z0-9_-]{1,32768})`;
   const fullReferencePattern = new RegExp(`^${fullReferenceSource}$`, 'i');
-  const rates = {
+  const version17Rates = {
     base: 40, fallback: 100,
     extraOutfit: 20,
     blender: { none: 30, few: 30, several: 50, many: 70 },
@@ -18,9 +18,10 @@
     textures: 25, nsfwTextures: 10, gimmicks: 20, gestures: 10, faceTracking: 20, sps: 20, advancedSps: 40, optimise: 50,
     rush: 0.20, flexible: -0.05, promo: -10,
   };
-  const previousRates = { ...rates, extraOutfit: 30, blenderBase: 40 };
+  const rates = { ...version17Rates, base: 50, blenderBase: 40, bodyPhysBones: 40, sps: 25, advancedSps: 50 };
+  const previousRates = { ...version17Rates, extraOutfit: 30, blenderBase: 40 };
   const originalRates = { ...previousRates, advancedSps: 60, rush: 0.25 };
-  const reducedGimmickRates = { ...rates, gimmicks: 15 };
+  const reducedGimmickRates = { ...version17Rates, gimmicks: 15 };
   const previousOutfitPrices = { none: 0, few: 0, several: 40, many: 80 };
   const deadlineHints = {
     rush: 'Completed within 1 week of the upfront payment once the rush request is accepted.',
@@ -358,7 +359,11 @@
   }
 
   function estimate(data, version = referenceVersion) {
-    const prices = version < 3 ? originalRates : version < 7 ? previousRates : version < 9 ? reducedGimmickRates : rates;
+    let prices = rates;
+    if (version < 3) prices = originalRates;
+    else if (version < 7) prices = previousRates;
+    else if (version < 9) prices = reducedGimmickRates;
+    else if (version < 18) prices = version17Rates;
     const manual = data.requirement === 'rank';
     const lines = [];
     const item = (name, amount) => lines.push({ name, amount });
