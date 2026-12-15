@@ -4,32 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
+  <!-- Sharing -->
+  <meta name="description" content="Play Snake, Dungeon and Space Bullet Hell. Chase a personal best and find hidden upgrades.">
+  <meta name="theme-color" content="#8bcdf4">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/games.html">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="MarshyMellow Games">
+  <meta property="og:description" content="Play Snake, Dungeon and Space Bullet Hell. Chase a personal best and find hidden upgrades.">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/games.html">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/games.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MarshyMellow Games">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
   <title>MarshyMellow Games</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
-  <link rel="stylesheet" href="games.css?v=20260907-1">
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
+  <link rel="stylesheet" href="games.css?v=20261215-1">
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
   <link rel="stylesheet" href="game-refresh.css?v=20261125-1">
   <link rel="stylesheet" href="assets/space-bullet-hell/game.css">
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
   <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
   <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
+  <script defer src="passport.js?v=20261215-1"></script>
 </head>
 <body class="games-page">
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html">Approved</a>
       <a href="headset.html">Headset</a>
       <a href="games.html" aria-current="page">Games</a>
@@ -43,16 +61,16 @@
   <main class="games-shell">
     <header class="games-heading">
       <p class="games-eyebrow">Pick your distraction</p>
-      <h1><img class="games-title-art" src="assets/games-title.png" alt="MarshyMellow Games" width="2172" height="724" fetchpriority="high"></h1>
+      <h1><img class="games-title-art" src="assets/web/games-title.webp" alt="MarshyMellow Games" width="2172" height="724" fetchpriority="high"></h1>
       <p>Chase snacks, explore a tiny dungeon or defend Earth from an alien fleet.</p>
     </header>
 
     <div class="game-tabs" role="tablist" aria-label="Choose a game">
       <button type="button" role="tab" id="snake-tab" aria-controls="snake-game-root" data-game-tab="snake">
-        <img src="assets/snake-title.png" alt="Snake"><span>Snack chase · quick reflexes</span>
+        <img src="assets/web/snake-title.webp" alt="Snake"><span>Snack chase · quick reflexes</span>
       </button>
       <button type="button" role="tab" id="dungeon-tab" aria-controls="dungeon-game-root" data-game-tab="dungeon">
-        <img src="assets/dungeon-title.png" alt="Dungeon"><span>Dungeon · take your time</span>
+        <img src="assets/web/dungeon-title.webp" alt="Dungeon"><span>Dungeon · take your time</span>
       </button>
       <button type="button" role="tab" id="space-bullet-hell-tab" aria-controls="space-bullet-hell-game-root" data-game-tab="space-bullet-hell">
         <img src="assets/space-bullet-hell/title.webp" alt="Space Bullet Hell" width="1300" height="179"><span>Space shooter · survive the fleet</span>
@@ -129,10 +147,10 @@
         <div class="mission"><span>No timer. Think it through.</span><strong>You move, then the blobs move.</strong><p>Blobs move every second step and can lunge into you from a neighbouring square. Keep a square between you to dodge. Each turn costs at most 1 heart; at zero, your run ends.</p></div>
         <ul class="tile-guide" aria-label="Dungeon tile guide">
           <li><span class="tile-pet marshy-pet-sprite" aria-hidden="true"></span><span><strong>Marshy</strong>You are here</span></li>
-          <li><img class="dungeon-tile-art" src="assets/dungeon-exit.png" width="38" height="38" alt=""><span><strong>Green EXIT</strong>Next floor · +25 points, +1 heart</span></li>
-          <li><img class="dungeon-tile-art" src="assets/dungeon-snack.png" width="38" height="38" alt=""><span><strong>Snack</strong>Optional · +10 points</span></li>
-          <li><img class="dungeon-tile-art" src="assets/dungeon-drink.png" width="38" height="38" alt=""><span><strong>Drink</strong>+1 heart (max 6), +4 points</span></li>
-          <li><img class="dungeon-tile-art" src="assets/dungeon-blob.png" width="38" height="38" alt=""><span><strong>Blob</strong>Avoid it · contact costs 1 heart</span></li>
+          <li><img class="dungeon-tile-art" src="assets/web/dungeon-exit.webp" width="38" height="38" alt=""><span><strong>Green EXIT</strong>Next floor · +25 points, +1 heart</span></li>
+          <li><img class="dungeon-tile-art" src="assets/web/dungeon-snack.webp" width="38" height="38" alt=""><span><strong>Snack</strong>Optional · +10 points</span></li>
+          <li><img class="dungeon-tile-art" src="assets/web/dungeon-drink.webp" width="38" height="38" alt=""><span><strong>Drink</strong>+1 heart (max 6), +4 points</span></li>
+          <li><img class="dungeon-tile-art" src="assets/web/dungeon-blob.webp" width="38" height="38" alt=""><span><strong>Blob</strong>Avoid it · contact costs 1 heart</span></li>
         </ul>
         <details><summary>How to move &amp; use hints</summary><p>Use arrow keys, WASD, swipe the board, or tap the direction buttons. Walls block movement. “Show route” draws a path to the exit, but watch for moving blobs along the way.</p></details>
         <div class="flight-pickup"><button type="button" data-flight-pickup="wingman-relay" data-kind="wingman" aria-label="Collect wingman relay" aria-pressed="false" hidden><span aria-hidden="true"></span></button><p role="status" hidden></p></div>
@@ -302,9 +320,9 @@
     </div>
     <a href="index.html">Back home</a>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="assets/supabase-2.110.7.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="snake-game.js?v=20260907-1"></script>
-  <script src="dungeon-game.js?v=20260907-3"></script>
+  <script src="dungeon-game.js?v=20261215-1"></script>
   <script src="games.js?v=20261125-1"></script>
 </body>
 </html>

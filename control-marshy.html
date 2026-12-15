@@ -4,28 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
+  <!-- Sharing -->
+  <meta name="description" content="Visit Marshy’s interactive control page and check the live status.">
+  <meta name="theme-color" content="#e9aaff">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/control-marshy.html">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="Marshy Zappy Zaps">
+  <meta property="og:description" content="Visit Marshy’s interactive control page and check the live status.">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/control-marshy.html">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/control-marshy.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Marshy Zappy Zaps">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
   <title>Marshy Zappy Zaps</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
   <link rel="stylesheet" href="control-marshy.css?v=20260721-6">
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
+  <script defer src="passport.js?v=20261215-1"></script>
 </head>
 <body class="control-page">
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html">Approved</a>
       <a href="headset.html">Headset</a>
       <a href="games.html">Games</a>
@@ -41,7 +59,7 @@
       <div class="control-hero-copy">
         <p class="control-kicker">Marshy Zappy Zap control panel</p>
         <h1 class="control-title" id="control-title">
-          <img src="assets/marshy-zappy-zaps-title.png" alt="Marshy Zappy Zaps" decoding="async">
+          <img src="assets/web/marshy-zappy-zaps-title.webp" alt="Marshy Zappy Zaps" decoding="async">
         </h1>
         <p class="control-intro">Earn one Marshy Token each second this page is active, then spend them on zappy requests.</p>
         <div class="control-status-line">
@@ -191,7 +209,7 @@
     <a href="index.html">Home</a>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="assets/supabase-2.110.7.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="control-marshy.js?v=20260725-1"></script>
 </body>
 </html>

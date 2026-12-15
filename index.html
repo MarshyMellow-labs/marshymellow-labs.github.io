@@ -4,44 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co https://images.unsplash.com; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src https://docs.google.com; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co https://images.unsplash.com; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src https://docs.google.com; upgrade-insecure-requests">
   <script src="security.js"></script>
-  <title>marshymellow</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <!-- Sharing -->
+  <meta name="description" content="Peek into my scrapbook, explore my worlds and play a few games. You’re trapped here now. ♡">
+  <meta name="theme-color" content="#ff83bf">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="MarshyMellow">
+  <meta property="og:description" content="Peek into my scrapbook, explore my worlds and play a few games. You’re trapped here now. ♡">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/index.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MarshyMellow">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
+  <title>MarshyMellow</title>
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
   <style>
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Regular.ttf") format("truetype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Medium.ttf") format("truetype");
-      font-weight: 600;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Semibold.ttf") format("truetype");
-      font-weight: 800;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Bold.ttf") format("truetype");
-      font-weight: 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
       color-scheme: light;
       --ink: #372840;
@@ -933,23 +918,24 @@
     }
   </style>
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
   <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
   <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
+  <script defer src="passport.js?v=20261215-1"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html">Approved</a>
       <a href="headset.html">Headset</a>
       <a href="games.html">Games</a>
@@ -965,10 +951,10 @@
       <div class="hero-copy">
 
         <p class="eyebrow">Soft, sweet, and a little dramatic</p>
-        <img class="hero-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide">
+        <img class="hero-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide">
         <h1 class="sr-only" id="hero-title">MarshyMellow</h1>
         <p class="tagline">
-          Welcome to MarshyMellow's website you are now trapped here.
+          Welcome to MarshyMellow’s website. You’re trapped here now.
         </p>
         <section class="home-marshy-status" data-state="unknown" aria-label="Where is Marshy?">
           <p class="status-kicker">Where is Marshy?</p>
@@ -977,8 +963,8 @@
         </section>
         <div class="hero-actions">
           <a class="button primary" href="index.html#pictures">Open the scrapbook</a>
-          <a class="button secondary" href="index.html#tos">Read TOS</a>
           <a class="button secondary" href="commissions.html">Commissions</a>
+          <a class="button secondary" href="projects.html">VRChat worlds</a>
         </div>
         <div class="hero-quick-grid" aria-label="Quick links">
           <a class="hero-quick-card" href="index.html#pictures">
@@ -997,6 +983,14 @@
             <strong>Dungeon</strong>
             <span>pastel snack crawl</span>
           </a>
+          <a class="hero-quick-card" href="games.html#space-bullet-hell">
+            <strong>Space Bullet Hell</strong>
+            <span>survive the fleet</span>
+          </a>
+          <a class="hero-quick-card" href="index.html#tos">
+            <strong>Read the TOS</strong>
+            <span>sign the paperwork</span>
+          </a>
           <a class="hero-quick-card" href="headset.html">
             <strong>Marshy's Valve Index</strong>
             <span>eye and face tracking contraption</span>
@@ -1009,7 +1003,7 @@
       </div>
 
       <div class="hero-photo">
-        <img src="assets/marshy-star-portrait.png" alt="Marshy's VRChat avatar holding a glowing pink and purple star" width="880" height="1430" decoding="async" fetchpriority="high">
+        <img srcset="assets/web/star-small.webp 560w, assets/web/marshy-star-portrait.webp 880w" sizes="(max-width: 840px) 92vw, 640px" src="assets/web/marshy-star-portrait.webp" alt="Marshy's VRChat avatar holding a glowing pink and purple star" width="880" height="1430" decoding="async" fetchpriority="high">
         <span>freshly fluffed</span>
       </div>
     </section>
@@ -1018,7 +1012,7 @@
       <div class="about-grid">
         <div class="about-copy">
           <h2 id="about-title">
-            <img class="section-title-image about-title-image" src="assets/about-title.png" alt="About" loading="lazy" decoding="async">
+            <img class="section-title-image about-title-image" src="assets/web/about-title.webp" alt="About" loading="lazy" decoding="async">
           </h2>
           <p>This is MarshyMellow's little corner of the internet: part VRChat scrapbook, part live status board, and part collection of increasingly questionable interactive experiments.</p>
           <p>You can browse Marshy's pictures, see where Marshy is and how fast their heart is going, sign the TOS, play Snake, Dungeon or Space Bullet Hell, inspect the Valve Index eye-and-face-tracking setup, send live zaps through Marshy Zappy Zaps, or pay tribute to the paperwork department. New Marshy nonsense may appear whenever inspiration strikes.</p>
@@ -1033,22 +1027,36 @@
     <section class="section mint" id="pictures" aria-labelledby="pictures-title">
       <div class="section-header">
         <h2 id="pictures-title">
-          <img class="section-title-image pictures-title-image" src="assets/pictures-title.png" alt="Pictures!" loading="lazy" decoding="async">
+          <img class="section-title-image pictures-title-image" src="assets/web/pictures-title.webp" alt="Pictures!" loading="lazy" decoding="async">
         </h2>
         <p>A little scrapbook of VRChat moments. Pick a picture to take a closer look.</p>
       </div>
 
+      <div class="memory-strip" id="memory-strip" hidden>
+        <button type="button" id="featured-picture"><img id="featured-preview" alt=""><span><small id="feature-label">From the scrapbook</small><strong id="feature-title"></strong><span id="feature-world"></span></span></button>
+        <button type="button" id="feature-toggle" hidden>Pause</button>
+      </div>
       <div class="scrapbook-toolbar">
       <div class="gallery-search">
-        <label class="sr-only" for="gallery-search">Search pictures by title</label>
-        <input id="gallery-search" type="search" placeholder="Search pictures by title" autocomplete="off">
+        <label class="sr-only" for="gallery-search">Search pictures by title or world</label>
+        <input id="gallery-search" type="search" placeholder="Search pictures by title or world" autocomplete="off">
       </div>
       <div class="gallery-view-options" role="group" aria-label="Picture layout">
         <button type="button" data-gallery-view="scrapbook" aria-pressed="true">Scrapbook</button>
         <button type="button" data-gallery-view="grid" aria-pressed="false">Simple grid</button>
       </div>
       </div>
-      <p class="gallery-empty" id="gallery-empty" hidden>No pictures found with that title.</p>
+      <div class="memory-controls">
+        <label>Year<select id="memory-year"><option value="">All years</option></select></label>
+        <label>Month<select id="memory-month"><option value="">All months</option></select></label>
+        <label>Album<select id="memory-album"><option value="">All pictures</option></select></label>
+        <button type="button" id="memory-clear">Reset filters</button>
+        <button type="button" id="memory-delete" hidden>Delete album</button>
+      </div>
+      <nav aria-label="Photo timeline" id="memory-timeline" hidden></nav>
+      <p class="memory-message" role="status" id="memory-message"></p>
+      <p class="gallery-empty" id="gallery-empty" role="status">Loading the scrapbook…</p>
+      <button type="button" id="gallery-retry" class="button secondary" hidden>Try again</button>
       <div class="gallery" id="gallery" data-view="scrapbook"></div>
       <div class="gallery-controls" id="gallery-controls" hidden>
         <button class="button secondary" type="button" id="gallery-more-button">Show all pictures</button>
@@ -1060,7 +1068,7 @@
       <div class="tos">
         <div class="tos-text">
           <h2 id="tos-title">
-            <img class="section-title-image tos-title-image" src="assets/tos-title.png" alt="TOS" loading="lazy" decoding="async">
+            <img class="section-title-image tos-title-image" src="assets/web/tos-title.webp" alt="TOS" loading="lazy" decoding="async">
           </h2>
           <p class="tos-intro">Read the full MarshyMellow Terms of Service below before submitting your name.</p>
           <p class="tos-source">
@@ -1093,15 +1101,28 @@
     </section>
   </main>
 
-  <div class="image-viewer" id="image-viewer" role="dialog" aria-modal="true" aria-label="Enlarged gallery picture" hidden>
+  <dialog class="image-viewer" id="image-viewer" aria-label="Enlarged gallery picture" hidden>
     <button class="image-viewer-close" type="button" id="image-viewer-close">Close</button>
     <button class="image-viewer-nav image-viewer-prev" type="button" id="image-viewer-prev" aria-label="Previous picture">&lsaquo;</button>
     <div class="image-viewer-content">
       <img id="image-viewer-img" alt="">
-      <aside class="image-viewer-meta" id="image-viewer-meta" aria-live="polite"></aside>
+      <aside class="image-viewer-meta">
+        <div class="memory-actions">
+          <button type="button" id="memory-favourite" aria-pressed="false">♡ Favourite</button>
+          <button type="button" id="memory-copy">Copy link</button>
+          <input id="memory-url" readonly hidden aria-label="Picture link">
+          <details><summary>My albums</summary>
+            <div id="album-choices"></div>
+            <form id="album-create"><input id="album-name" placeholder="New album name" aria-label="New album name" maxlength="48" required><button>Add</button></form>
+            <small>Favourites and albums stay on this device.</small>
+          </details>
+          <small id="memory-feedback" role="status"></small>
+        </div>
+        <div id="image-viewer-meta" aria-live="polite"></div>
+      </aside>
     </div>
     <button class="image-viewer-nav image-viewer-next" type="button" id="image-viewer-next" aria-label="Next picture">&rsaquo;</button>
-  </div>
+  </dialog>
 
   <footer class="site-footer">
     <div class="footer-copy">
@@ -1112,7 +1133,8 @@
     <a href="donate.html">Pay Tribute</a>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="home.js?v=20260905-2"></script>
+  <script src="assets/supabase-2.110.7.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="memories.js?v=20261215-1"></script>
+  <script src="home.js?v=20261215-1"></script>
 </body>
 </html>

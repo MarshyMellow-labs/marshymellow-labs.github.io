@@ -1,6 +1,8 @@
 const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
     const SUPABASE_KEY = "sb_publishable_anROZEas9WH0SKrywRbG9Q_1zywb3ia";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false }
+    });
     const approvalForm = document.querySelector("#approval-form");
     const approvalName = document.querySelector("#approval-name");
     const approvalStatus = document.querySelector("#approval-status");
@@ -119,76 +121,88 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
       imageViewerMeta.append(userSection);
     }
 
-    function showImageAt(index) {
-      const images = getGalleryImages();
-
-      if (!images.length) {
-        return;
-      }
-
-      currentImageIndex = (index + images.length) % images.length;
-      const image = images[currentImageIndex];
-      imageViewerImg.src = image.dataset.fullSrc || image.currentSrc || image.src;
-      imageViewerImg.alt = image.alt;
-      renderImageViewerMetadata(image);
-    }
-
+    const retryGallery = document.querySelector("#gallery-retry");
     let lastGalleryFocus = null;
-    function openImageViewer(image) {
-      const images = getGalleryImages();
-      const index = images.indexOf(image);
+    let selection = [];
+    let swipe;
+    const memories = createMemories({
+      capture: galleryCaptureDate,
+      open: (photo, trigger) => openViewer(photo, galleryImages, trigger),
+      redraw: () => {
+        gallerySearchQuery = normalizeGallerySearch(gallerySearch.value);
+        visibleGalleryCount = GALLERY_BATCH_SIZE;
+        renderCurrentGallery();
+      }
+    });
 
-      lastGalleryFocus = image;
-      showImageAt(index >= 0 ? index : 0);
+    function showImageAt(index) {
+      if (!selection.length) return;
+      currentImageIndex = (index + selection.length) % selection.length;
+      const photo = selection[currentImageIndex];
+      imageViewerImg.alt = photo.title || "VRChat memory";
+      imageViewerImg.src = photo.full;
+      renderImageViewerMetadata({galleryRecord: photo});
+      memories.show(photo);
+      imageViewer.scrollTop = 0;
+      imageViewerMeta.parentElement.scrollTop = 0;
+    }
+    imageViewerImg.onerror = () => {
+      const photo = selection[currentImageIndex];
+      if (photo && imageViewerImg.src === photo.full && photo.preview !== photo.full) imageViewerImg.src = photo.preview;
+      else imageViewerImg.alt = "Picture unavailable. Try another memory.";
+    };
+    function openViewer(photo, photos, trigger) {
+      selection = photos;
+      lastGalleryFocus = trigger;
       imageViewer.hidden = false;
+      showImageAt(photos.indexOf(photo));
+      imageViewer.showModal();
       imageViewerClose.focus();
     }
-
+    function openImageViewer(image) {
+      openViewer(image.galleryRecord, filteredPhotos(), image);
+    }
     function closeImageViewer() {
+      imageViewer.close();
       imageViewer.hidden = true;
       imageViewerImg.removeAttribute("src");
       imageViewerMeta.replaceChildren();
-      if (lastGalleryFocus?.isConnected) lastGalleryFocus.focus();
+      if (memories.filtered()) renderCurrentGallery();
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("photo")) {
+        url.searchParams.delete("photo");
+        history.replaceState(history.state, "", url);
+      }
+      const original = lastGalleryFocus?.galleryRecord;
+      const focus = lastGalleryFocus?.isConnected ? lastGalleryFocus :
+        getGalleryImages().find(img => img.galleryRecord === original) || gallerySearch;
+      focus.focus({preventScroll:true});
     }
-
-    function showNextImage() {
-      showImageAt(currentImageIndex + 1);
-    }
-
-    function showPreviousImage() {
-      showImageAt(currentImageIndex - 1);
-    }
-
-    gallery.addEventListener("click", (event) => {
+    gallery.addEventListener("click", event => {
       const image = event.target.closest(".picture-card img");
-
-      if (image) {
-        openImageViewer(image);
-      }
+      if (image) openImageViewer(image);
     });
-
-    imageViewerClose.addEventListener("click", closeImageViewer);
-    imageViewerPrev.addEventListener("click", showPreviousImage);
-    imageViewerNext.addEventListener("click", showNextImage);
-
-    imageViewer.addEventListener("click", (event) => {
-      if (event.target === imageViewer) {
-        closeImageViewer();
-      }
+    imageViewerClose.onclick = closeImageViewer;
+    imageViewerPrev.onclick = () => showImageAt(currentImageIndex-1);
+    imageViewerNext.onclick = () => showImageAt(currentImageIndex+1);
+    imageViewer.addEventListener("cancel", event => { event.preventDefault(); closeImageViewer(); });
+    imageViewer.addEventListener("click", event => { if (event.target === imageViewer) closeImageViewer(); });
+    imageViewer.addEventListener("keydown", event => {
+      if (event.target.matches("input")) return;
+      if (event.key === "ArrowLeft") showImageAt(currentImageIndex-1);
+      if (event.key === "ArrowRight") showImageAt(currentImageIndex+1);
     });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !imageViewer.hidden) {
-        closeImageViewer();
-      }
-
-      if (event.key === "ArrowLeft" && !imageViewer.hidden) {
-        showPreviousImage();
-      }
-
-      if (event.key === "ArrowRight" && !imageViewer.hidden) {
-        showNextImage();
-      }
+    imageViewerImg.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch" || !event.isPrimary) { swipe = null; return; }
+      swipe = event;
+      imageViewerImg.setPointerCapture(event.pointerId);
+    });
+    imageViewerImg.addEventListener("pointercancel", () => { swipe = null; });
+    imageViewerImg.addEventListener("pointerup", event => {
+      if (swipe?.pointerId !== event.pointerId) return;
+      const dx = event.clientX - swipe.clientX, dy = event.clientY - swipe.clientY;
+      swipe = null;
+      if (Math.abs(dx) > Math.max(48, Math.abs(dy)*1.6)) showImageAt(currentImageIndex + (dx < 0 ? 1 : -1));
     });
 
     function normalizeName(value) {
@@ -361,22 +375,21 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
       return String(value || "").normalize("NFKC").toLocaleLowerCase().trim();
     }
 
-    function imageMatchesTitle(image, query) {
-      return normalizeGallerySearch(image.title).includes(query);
+    function filteredPhotos() {
+      return galleryImages.filter(image =>
+        (!gallerySearchQuery || [image.title, image.world_name].some(value =>
+          normalizeGallerySearch(value).includes(gallerySearchQuery))) && memories.matches(image));
     }
 
     function renderCurrentGallery() {
-      const filteredImages = gallerySearchQuery
-        ? galleryImages.filter((image) => imageMatchesTitle(image, gallerySearchQuery))
-        : galleryImages;
-      renderUploadedImages(filteredImages, Boolean(gallerySearchQuery));
+      renderUploadedImages(filteredPhotos(), Boolean(gallerySearchQuery));
     }
 
     function renderUploadedImages(images, showAll = false) {
       gallery.querySelectorAll("[data-uploaded-image], .scrapbook-month").forEach((card) => card.remove());
       heroGalleryCount.textContent = formatCount(galleryImages.length, "picture");
-      galleryEmpty.textContent = gallerySearchQuery
-        ? "No pictures found with that title."
+      galleryEmpty.textContent = (gallerySearchQuery || memories.filtered())
+        ? memories.empty()
         : "No pictures are available yet.";
       galleryEmpty.hidden = images.length > 0;
       const displayedImages = showAll ? images : images.slice(0, visibleGalleryCount);
@@ -401,15 +414,14 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
         const title = document.createElement("strong");
         const capturedAt = document.createElement("time");
         const captureDate = galleryCaptureDate(image);
-        const { data: fullImage } = db.storage.from("gallery").getPublicUrl(image.image_path);
-        const { data: thumbnail } = db.storage.from("gallery").getPublicUrl(image.thumbnail_path || image.image_path);
+
 
         article.className = "picture-card";
         article.dataset.uploadedImage = "true";
         caption.className = "picture-caption";
         title.className = "picture-title";
-        img.src = thumbnail.publicUrl;
-        img.dataset.fullSrc = fullImage.publicUrl;
+        img.src = image.preview;
+        img.dataset.fullSrc = image.full;
         img.dataset.triedFullImage = image.thumbnail_path ? "false" : "true";
         img.alt = image.title || "VRChat gallery picture";
         img.tabIndex = 0;
@@ -430,7 +442,7 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
         img.onerror = () => {
           if (img.dataset.triedFullImage === "false") {
             img.dataset.triedFullImage = "true";
-            img.src = fullImage.publicUrl;
+            img.src = image.full;
             return;
           }
 
@@ -455,22 +467,34 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
     }
 
     async function loadGalleryImages() {
-      if (galleryLoading) {
+      if (galleryLoading || imageViewer.open) {
         return;
       }
 
       galleryLoading = true;
+      retryGallery.hidden = true;
       try {
         const { data, error } = await db.rpc("get_public_gallery_images");
 
-        if (!error) {
+        if (!error && !imageViewer.open) {
           galleryImages = (data || []).sort((first, second) => {
             const firstTime = new Date(galleryCaptureDate(first) || 0).getTime();
             const secondTime = new Date(galleryCaptureDate(second) || 0).getTime();
             return secondTime - firstTime;
           });
           visibleGalleryCount = Math.min(visibleGalleryCount, Math.max(GALLERY_BATCH_SIZE, galleryImages.length));
+          for (const photo of galleryImages) {
+            photo.full = db.storage.from("gallery").getPublicUrl(photo.image_path).data.publicUrl;
+            photo.preview = db.storage.from("gallery").getPublicUrl(photo.thumbnail_path || photo.image_path).data.publicUrl;
+          }
+          memories.populate(galleryImages);
           renderCurrentGallery();
+          if (!galleryLoaded) {
+            const path = new URLSearchParams(location.search).get("photo");
+            const target = galleryImages.find(item => item.image_path === path);
+            if (target) openViewer(target, galleryImages, gallerySearch);
+            else if (path) document.querySelector("#memory-message").textContent = "That picture is no longer available.";
+          }
           galleryLoaded = true;
         } else if (!galleryLoaded) {
           galleryEmpty.textContent = "The gallery is temporarily unavailable.";
@@ -478,11 +502,12 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
         }
       } catch (error) {
         if (!galleryLoaded) {
-          galleryEmpty.textContent = "The scrapbook couldn't load. Please refresh to try again.";
+          galleryEmpty.textContent = "The scrapbook couldn't load. Try again when you’re online.";
           galleryEmpty.hidden = false;
         }
       } finally {
         galleryLoading = false;
+        retryGallery.hidden = galleryLoaded;
       }
     }
 
@@ -515,8 +540,7 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
       }
     }
 
-    db
-      .channel("approval-count-updates")
+    db?.channel("approval-count-updates")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "approvals" },
@@ -524,6 +548,11 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
       )
       .subscribe();
 
+    retryGallery.onclick = () => db ? loadGalleryImages() : window.location.reload();
+    if (!db) {
+      approvalForm.querySelector("button").disabled = true;
+      approvalStatus.textContent = "Approvals unavailable. Reload to reconnect.";
+    }
     const gallerySection = document.querySelector("#pictures");
     const galleryObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => {
@@ -534,37 +563,24 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
         }, { rootMargin: "700px 0px" })
       : null;
 
-    if (galleryObserver) {
+    if (galleryObserver && !new URLSearchParams(location.search).has("photo")) {
       galleryObserver.observe(gallerySection);
     } else {
       loadGalleryImages();
     }
 
-    loadGalleryCount();
-    loadApprovalCount();
-    setInterval(() => {
-      if (document.hidden) {
-        return;
-      }
-
-      loadGalleryCount();
+    let lastRefresh = 0;
+    function refreshCounts() {
+      if (!db || document.hidden || Date.now() - lastRefresh < 60000) return;
+      lastRefresh = Date.now();
       loadApprovalCount();
-
-      if (galleryLoaded) {
-        loadGalleryImages();
-      }
-    }, 5 * 60 * 1000);
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        loadGalleryCount();
-        loadApprovalCount();
-
-        if (galleryLoaded) {
-          loadGalleryImages();
-        }
-      }
-    });
+      if (galleryLoaded && !gallery.contains(document.activeElement)) loadGalleryImages();
+      else loadGalleryCount();
+    }
+    refreshCounts();
+    setInterval(refreshCounts, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", refreshCounts);
+    window.addEventListener("online", () => { if (!galleryLoaded) loadGalleryImages(); });
 
     approvalForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -578,24 +594,32 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
         return;
       }
 
-      const cooldownError = checkApprovalCooldown();
-
-      if (cooldownError) {
-        approvalStatus.textContent = cooldownError;
+      let fingerprint;
+      try {
+        const cooldownError = checkApprovalCooldown();
+        if (cooldownError) {
+          approvalStatus.textContent = cooldownError;
+          return;
+        }
+        fingerprint = getApprovalFingerprint();
+        recordApprovalAttempt();
+      } catch {
+        approvalStatus.textContent = "Enable browser storage to submit your name.";
         return;
       }
-
-      recordApprovalAttempt();
       submitButton.disabled = true;
       approvalStatus.textContent = "Saving approval...";
 
-      const { error } = await db
-        .rpc("submit_tos_approval", {
+      let error;
+      try {
+        ({error} = await db.rpc("submit_tos_approval", {
           approval_name: name,
-          visitor_fingerprint: getApprovalFingerprint()
-        });
-
-      submitButton.disabled = false;
+          visitor_fingerprint: fingerprint
+        }));
+      } catch {
+        approvalStatus.textContent = "Couldn’t save your approval. Check your connection and try again.";
+        return;
+      } finally { submitButton.disabled = false; }
 
       if (error && error.code === "23505") {
         approvalStatus.textContent = `${name} is already on the approved list.`;

@@ -41,42 +41,24 @@ html body .mascot-toggle, html[data-theme="dark"] body .mascot-toggle, html body
 .hunt-reward { border-top: 2px dashed var(--berry); padding-top: 18px; }
 .hunt-reward-link { display: block; color: var(--ink); font-weight: 800; font-size: .9rem; }
 .hunt-reward-image { display: block; width: 100%; height: auto; border-radius: 12px; margin: 12px 0; }
+.hidden-marshmallow { display:block; width:64px; height:70px; margin:18px 9% 3px auto; border-radius:12px }
+.marshy-pet-sprite { display:block; width:64px; aspect-ratio:192 / 208; background:center / 100% 100% no-repeat url("assets/web/pet-idle.webp") }
+.hidden-marshmallow:not(:disabled):is(:hover,:focus-visible) .marshy-pet-sprite,
+.mascot-toggle:is(:hover,:focus-visible,[data-reaction="waving"]) .marshy-pet-sprite {
+  background-image:url("assets/web/pet-wave.webp"); background-size:400% 100%; animation:mini-wave 900ms steps(4) infinite
+}
+.mascot-toggle[data-reaction="sleeping"] .marshy-pet-sprite,
+html[data-vr="offline"] .mascot-toggle[data-reaction="awake"]:not(:hover,:focus-visible) .marshy-pet-sprite {
+  background-image:url("assets/web/pet-sleep.webp"); background-size:100% 100%; animation:none
+}
 .marshy-companion .mascot-toggle[data-reaction="celebrating"] .marshy-pet-sprite {
-  background-position: 0 40%;
-  animation: mini-marshy-celebrate 700ms steps(5) infinite;
+  background-image:url("assets/web/pet-party.webp"); background-size:500% 100%; animation:mini-party 700ms steps(5) infinite
 }
-.marshy-companion .mascot-toggle[data-reaction="sleeping"] .marshy-pet-sprite {
-  background-position: 100% 50%;
-  animation: none;
-}
-.marshy-companion .mascot-toggle[data-reaction="waving"] .marshy-pet-sprite {
-  background-position: 0 30%;
-  animation: mini-marshy-wave 900ms steps(4) infinite;
-}
-@keyframes mini-marshy-celebrate { to { background-position: 71.428571% 40%; } }
-.hidden-marshmallow { display: block; width: 48px; height: 48px; margin: 18px 9% 3px auto; border-radius: 12px; transform: rotate(14deg); }
-.hidden-marshmallow img { width: 46px; height: 46px; object-fit: contain; }
-.hidden-marshmallow { width: 64px; height: 70px; transform: none; }
-.marshy-pet-sprite {
-  display: block;
-  width: 64px;
-  aspect-ratio: 192 / 208;
-  background-image: url("assets/codex-marshy-pet.webp");
-  background-size: 800% 1100%;
-  background-position: 0 0;
-  background-repeat: no-repeat;
-}
-.hidden-marshmallow:not(:disabled):hover .marshy-pet-sprite,
-.hidden-marshmallow:not(:disabled):focus-visible .marshy-pet-sprite,
-.mascot-toggle:hover .marshy-pet-sprite,
-.mascot-toggle:focus-visible .marshy-pet-sprite {
-  background-position: 0 30%;
-  animation: mini-marshy-wave 900ms steps(4) infinite;
-}
-@keyframes mini-marshy-wave { to { background-position: 57.142857% 30%; } }
+@keyframes mini-wave { from{background-position:0 0} to{background-position:133.3333% 0} }
+@keyframes mini-party { from{background-position:0 0} to{background-position:125% 0} }
 @media (prefers-reduced-motion: reduce) {
   .hidden-marshmallow .marshy-pet-sprite,
-  .mascot-toggle .marshy-pet-sprite { animation: none !important; }
+  .mascot-toggle .marshy-pet-sprite { animation: none !important; background-position:0 0; }
 }
 .hidden-marshmallow.is-collected { opacity: .3; cursor: default; }
 .mascot-toggle:focus-visible, .hidden-marshmallow:focus-visible { outline: 3px solid var(--berry); outline-offset: 4px; }
@@ -111,3 +93,174 @@ html[data-theme="dark"] .gallery[data-view="scrapbook"] .picture-card img { back
 .projects-title-art { display: block; width: 100%; height: auto; aspect-ratio: 2.8; object-fit: cover; border-radius: 26px; border: 1px solid #376c89; }
 html[data-theme="dark"] .gallery[data-view="scrapbook"] .picture-card:hover,
 html[data-theme="dark"] .gallery[data-view="scrapbook"] .picture-card:focus-within { border-color: #ff79b5 !important; }
+
+/* The portrait follows the wordmark on narrow screens. */
+@media (max-width:840px) {
+  html[data-page="index"] .hero { gap:16px; padding-block:24px }
+  html[data-page="index"] .hero-copy { display:contents }
+  html[data-page="index"] .hero-copy > :is(.eyebrow,.hero-logo,.tagline) { order:-2; margin:0 }
+  html[data-page="index"] .hero-photo { order:-1; aspect-ratio:1.25; min-height:0; max-height:420px; border-radius:22px }
+  html[data-page="index"] .hero-photo img { object-position:50% 35% }
+  html[data-page="index"] .home-marshy-status { margin:0; padding:14px 18px }
+  html[data-page="index"] .hero-actions { gap:8px; margin:0 }
+  html[data-page="index"] .hero-actions a { flex:1 1 auto; padding-inline:12px; min-height:48px; font-size:1rem }
+  html[data-page="index"] .hero-quick-grid { margin-top:8px }
+}
+.memory-controls, .memory-strip, #memory-timeline, .memory-message { max-width:1120px; margin:0 auto 18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.memory-message:empty { display:none }
+.memory-controls label { display:grid; flex:1 1 140px; min-width:0; gap:5px; font-size:.92rem; font-weight:800 }
+.memory-controls { align-items:flex-end }
+.memory-controls select, .memory-actions input:not([type=checkbox]), :is(.memory-controls,.memory-strip,#memory-timeline) button, .image-viewer .memory-actions button {
+  max-width:100%; min-width:0; padding:9px 14px; min-height:44px; font:inherit; color:var(--ink);
+  background:var(--paper); border:1px solid var(--line); border-radius:16px; cursor:pointer
+}
+#memory-timeline { flex-wrap:nowrap; overflow-x:auto; padding:6px 3px 12px; scrollbar-width:thin }
+#memory-timeline button { white-space:nowrap; font-size:.92rem; border-radius:30px }
+#memory-timeline button[aria-pressed=true], .memory-actions button[aria-pressed=true] { box-shadow:inset 0 -4px var(--berry) }
+.memory-strip { position:relative; margin-bottom:28px }
+#featured-picture { display:flex; align-items:center; gap:clamp(14px,3vw,32px); overflow:hidden; text-align:left; width:100%; padding:0 84px 0 0; border-radius:24px }
+#featured-picture img { width:32%; height:clamp(124px,15vw,190px); object-fit:cover }
+#featured-picture span { display:grid; overflow-wrap:anywhere; gap:4px }
+#featured-picture strong { font-size:clamp(1rem,2.2vw,1.6rem); line-height:1.2 }
+#featured-picture small { font-weight:800; color:var(--cocoa) }
+#feature-toggle { position:absolute; right:12px; font-size:.9rem }
+@media(max-width:600px){
+  #featured-picture { display:grid; gap:0; padding:0 }
+  #featured-picture img { width:100%; height:170px }
+  #featured-picture>span { padding:14px 76px 14px 16px }
+  #feature-toggle { bottom:15px; right:8px }
+}
+html:has(#image-viewer[open]) { overflow:hidden }
+dialog.image-viewer { width:100%; height:100%; max-width:none; max-height:none; border:none; margin:0; color:var(--ink) }
+.image-viewer::backdrop { background:#0d102294 }
+.image-viewer img { touch-action:pan-y pinch-zoom }
+.image-viewer .image-viewer-close { position:fixed; z-index:2 }
+.memory-actions, #album-create { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center }
+.image-viewer .memory-actions button { font-weight:800; position:static }
+.memory-actions details { width:100%; overflow-wrap:anywhere }
+.memory-actions summary { padding:10px 0; cursor:pointer; font-weight:800 }
+#album-create input, #memory-url { flex:1 1 120px; cursor:text }
+#album-choices label { display:block; padding:6px 0 }
+#album-choices input { width:18px; height:18px; vertical-align:middle }
+.image-viewer-meta { overflow-wrap:anywhere }
+@media(max-width:840px){
+  .image-viewer .image-viewer-nav { top:22px; transform:none; height:42px; width:48px; font-size:22px; padding:0; z-index:2 }
+  .image-viewer .image-viewer-next { left:84px; right:auto }
+  .image-viewer::before { content:""; position:fixed; inset:0 0 auto; height:70px; background:var(--paper); z-index:1 }
+}
+
+/* Passport and companion outfits */
+.marshy-companion[data-side=left] { left:max(14px,env(safe-area-inset-left)); right:auto; align-items:flex-start }
+.marshy-companion .mascot-toggle { position:relative; touch-action:pan-y; user-select:none }
+.pet-prop { position:absolute; top:51%; right:14%; font-size:1.3rem; transform:rotate(10deg); pointer-events:none }
+.mascot-toggle[data-reaction=sleeping] .pet-prop,
+html[data-vr=offline] .mascot-toggle[data-reaction=awake]:not(:hover) .pet-prop { display:none }
+.marshy-pet-sprite { position:relative }
+.mascot-toggle .marshy-pet-sprite::before,.pass-portrait .marshy-pet-sprite::before {
+  content:var(--headpiece,""); position:absolute; top:-19%; left:50%; transform:translateX(-50%) rotate(-8deg); font-size:1.75rem; line-height:1
+}
+[data-hat="Party hat"] { --headpiece:"🥳" }
+[data-hat="Crown"] { --headpiece:"👑" }
+[data-hat="Flower"] { --headpiece:"🌺" }
+[data-hat="Ribbon"] { --headpiece:"🎀" }
+[data-hat="Sunhat"] { --headpiece:"👒" }
+[data-hat="Halo"] { --headpiece:"💫" }
+[data-hat="Witch hat"] { --headpiece:"🧙" }
+[data-hat="Santa hat"] { --headpiece:"" }
+html[data-hat="Santa hat"] :is(.mascot-toggle,.pass-portrait) .marshy-pet-sprite::before {
+  background:radial-gradient(circle at 85% 21%,#fff 0 13%,transparent 14%),linear-gradient(15deg,#ce2453,#ee5778);
+  width:54%;height:30%;border-bottom:6px solid white;border-radius:70% 90% 15% 15%;transform:translateX(-50%) rotate(12deg)
+}
+html[data-hat="Party hat"] :is(.mascot-toggle,.pass-portrait) .marshy-pet-sprite::before,
+html[data-hat="Witch hat"] :is(.mascot-toggle,.pass-portrait) .marshy-pet-sprite::before {
+  content:""; width:52%; height:36%; clip-path:polygon(50% 0,87% 84%,100% 89%,100% 100%,0 100%,0 89%,13% 84%);
+  background:repeating-linear-gradient(150deg,#ff71ae 0 6px,#fff0a6 6px 12px)
+}
+html[data-hat="Witch hat"] :is(.mascot-toggle,.pass-portrait) .marshy-pet-sprite::before { background:linear-gradient(#382762 65%,#fbae66 65% 80%,#382762 80%); width:76% }
+html:is([data-vr=online],[data-vr=public],[data-vr=private],[data-vr=traveling]) .mascot-toggle[data-reaction=awake] .marshy-pet-sprite::after {
+  position:absolute; content:""; width:47%; height:16%; left:26%; top:33%; background:linear-gradient(155deg,#161b3a 40%,#45689d 50%,#171731 68%); border:2px solid #b1deff; border-radius:35%; box-shadow:0 0 7px #87c9ff
+}
+.mascot-toggle[data-reaction=sleeping] .marshy-pet-sprite::before,
+html[data-vr=offline] .mascot-toggle[data-reaction=awake]:not(:hover) .marshy-pet-sprite::before { content:"Z z" !important; width:auto !important; height:auto !important; font:900 1rem system-ui; color:var(--ink); clip-path:none !important; background:var(--paper,#273351) !important; padding:2px 6px; border:0 !important; border-radius:15px !important; white-space:nowrap }
+.pet-greeting { font-weight:800; margin:9px 0; overflow-wrap:anywhere }
+.passport, .marshy-bubble { font-family:"gg sans",system-ui,sans-serif; text-align:left; letter-spacing:normal }
+.passport { padding:0; margin:auto; width:min(480px,94vw); max-height:86dvh; color:var(--ink,#382840); background:var(--paper,#f3faff); border:1px solid var(--line); border-radius:25px; box-shadow:0 24px 70px #11182e55; font-size:1rem; line-height:1.45 }
+.passport::backdrop,.world-dialog::backdrop { background:#0c1428b8; backdrop-filter:blur(6px) }
+html:has(.passport[open],.world-dialog[open]) { overflow:hidden }
+.pass-top,.pass-intro,.pass-tabs { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.pass-top { background:var(--paper,#f3faff); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:1; padding:12px 20px; font-size:1.18rem }
+.pass-body { padding:18px 20px 24px }
+.pass-intro { justify-content:flex-start; gap:20px; margin:6px 0 20px; overflow-wrap:anywhere }
+.pass-portrait { padding:22px 10px 4px; border-radius:50%; background:linear-gradient(125deg,#a3dffb,#fdb7d6) }
+.pass-tabs,.wardrobe,.palettes,.pass-scores,.event-card>div { display:flex; flex-wrap:wrap; gap:8px }
+.pass-tabs { margin:0 0 16px }
+.pass-tabs button { flex:auto }
+.passport button,.open-pass,.pass-scores a,#season-token { padding:9px 13px; min-height:42px; font:700 .94rem/1.25 "gg sans",system-ui,sans-serif; color:inherit; border:1px solid var(--line,#ffc8da); border-radius:24px; background:#ff87b522; cursor:pointer; text-decoration:none }
+.passport button[aria-pressed=true] { box-shadow:inset 0 -4px var(--berry,#ff79b5) }
+.passport button:disabled { opacity:.68; cursor:default; font-weight:400 }
+.passport .pass-close { width:42px; font-size:1.25rem; padding:0 }
+.passport label { display:block; margin:12px 0 }
+.passport input { display:block; color:inherit; width:100%; margin-top:4px; padding:10px; border:1px solid var(--line); border-radius:12px; font:inherit; background:#92cdf322 }
+.passport h3 { margin:18px 0 10px; font-size:1.05rem }
+.passport .badges { list-style:none; display:grid; margin:14px 0; padding:0; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.badges li { padding:12px; border:1px dashed var(--line); border-radius:16px }
+.badges li.earned { background:#85d9fb20; border:1px solid #69beed99 }
+.badges small { display:block; margin-top:4px }
+.passport summary { cursor:pointer; margin-top:14px }
+.pass-notice { margin-top:10px; font-weight:700 }
+.event-card { padding:16px; background:linear-gradient(115deg,#b17bea24,#ff87b522); border-radius:16px }
+.event-card a { display:inline-block; text-transform:capitalize; margin-top:8px; color:inherit; text-underline-offset:4px }
+#season-token { scroll-margin:180px; font-size:1.3rem }
+#season-token[aria-pressed=true]::after { content:" ✓" }
+html[data-page="commissions"] { --paper:#f3faff; --line:#d292b666 }
+html[data-page="commissions"][data-theme=dark] { --paper:#111827 }
+html[data-page=commissions] .marshy-companion .mascot-toggle { min-height:0; min-width:0 }
+@media(min-width:1920px){ .nav-links .open-pass { display:none } }
+@media(max-width:570px){ .marshy-bubble { max-height:min(58dvh,490px) } .pass-body { padding-inline:13px } }
+@media(prefers-reduced-motion:reduce){ html .marshy-companion .mascot-toggle[data-reaction] .marshy-pet-sprite { animation:none !important; background-position:0 0 } }
+
+.projects-world { scroll-margin-top:155px }
+.projects-world button,.world-dialog button,.timeline-tabs button { font:inherit; color:inherit; border:1px solid var(--line); border-radius:24px; padding:10px 16px; background:var(--paper); cursor:pointer; font-weight:800; min-height:44px }
+.projects-world .tour-preview { padding:0; border-radius:19px; cursor:zoom-in }
+.tour-trigger { margin:8px }
+.world-dialog { padding:0; border:1px solid var(--line); border-radius:22px; background:var(--paper); color:var(--ink); width:min(650px,94vw); max-height:90dvh }
+.world-frame { position:relative }
+#tour-photo { width:100%; display:block }
+#tour-spots button { position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; padding:0; border:2px solid white !important; color:#302044 !important; background:#ffe4ee !important; box-shadow:0 3px 16px #0007 }
+html[data-theme] #tour-spots button[aria-pressed=true],.timeline-tabs button[aria-pressed=true] { box-shadow:0 0 0 4px #ff76b6,0 0 0 8px #ff76b655 }
+#tour-spots button:first-child { left:34%; top:70% }
+#tour-spots button:nth-child(2) { left:66%; top:18% }
+#tour-spots button:nth-child(3) { left:70%; top:48% }
+[data-world=remake] #tour-spots button:first-child { left:60%; top:50% }
+[data-world=remake] #tour-spots button:nth-child(2) { left:27%; top:79% }
+.tour-details { padding:18px 25px 28px }
+.tour-details h3 { margin:0 }
+#tour-history { color:var(--muted); font-size:.9rem }
+.milestones { margin:48px auto 28px }
+.timeline-tabs { display:flex; flex-wrap:wrap; gap:16px }
+.milestones ol { margin:32px 0 0 8px; list-style:none; padding:0 0 0 24px; border-left:2px dashed var(--line) }
+.milestones li { position:relative; padding:0 0 24px }
+.milestones li::before { content:""; background:var(--berry); width:12px; height:12px; position:absolute; top:6px; left:-31px; border-radius:50% }
+.milestones time { display:block; color:var(--muted); font-weight:700; font-size:.88rem }
+.milestones a { text-underline-offset:4px; font-size:1.1rem }
+
+/* Dock the pet beside the menu on small screens so it never covers a form. */
+@media(max-width:1079px){
+  html.nav-enhanced:has(.marshy-companion) .site-header { flex-wrap:wrap }
+  html.nav-enhanced:has(.marshy-companion[data-side=right]) .nav-menu-toggle { margin-left:58px }
+  html.nav-enhanced:has(.marshy-companion[data-side=left]) .site-header .brand { margin-left:56px }
+  html.nav-enhanced .marshy-companion { position:fixed; z-index:51; top:15px; bottom:auto; right:calc(62px + clamp(14px,4vw,34px)); left:auto; margin:0 }
+  html.nav-enhanced .marshy-companion[data-side=left] { left:12px; right:auto }
+  html.nav-enhanced .marshy-companion .mascot-toggle { width:52px; min-width:0; min-height:0; height:52px }
+  .mascot-toggle .mascot-caption { display:none }
+  html.nav-enhanced .mascot-toggle .marshy-pet-sprite { width:46px }
+  .mascot-toggle .pet-prop { font-size:14px }
+  html.nav-enhanced .marshy-bubble { position:fixed; top:86px; right:14px; max-height:calc(100dvh - 100px) }
+  .marshy-companion[data-side=left] .marshy-bubble { left:14px; right:auto }
+}
+@media(max-width:760px){
+  html.nav-enhanced:has(.marshy-companion) .site-live-status { order:3; width:100%; justify-content:center }
+  html.nav-enhanced:has(.marshy-companion) .site-header .brand-logo,html.nav-enhanced:has(.marshy-companion) .site-header .brand>img { max-width:min(49vw,220px) !important }
+  html.nav-enhanced .marshy-bubble { top:138px; max-height:calc(100dvh - 154px) }
+  html.nav-enhanced .nav-links { max-height:calc(100dvh - 154px) }
+}

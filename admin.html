@@ -4,28 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js 'sha256-V+EWoFOTBk8/T9uQk2smoSK2m7Qa+5qLXfu7ky/fv0w=' 'sha256-Ub8Mw9G89YMTo7XbxFB7X7Wo3/nqgmASGDwkQsGCNC8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: https://hnqrptrfxxtuxhawyvge.supabase.co; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-V+EWoFOTBk8/T9uQk2smoSK2m7Qa+5qLXfu7ky/fv0w=' 'sha256-Ub8Mw9G89YMTo7XbxFB7X7Wo3/nqgmASGDwkQsGCNC8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: https://hnqrptrfxxtuxhawyvge.supabase.co; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
   <title>marshymellow admin</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
   <style>
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Regular.ttf") format("truetype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Semibold.ttf") format("truetype");
-      font-weight: 800;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
       color-scheme: light;
       --ink: #372840;
@@ -376,16 +360,16 @@
     }
   </style>
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
   <link rel="stylesheet" href="control-admin.css?v=20260905-1">
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <a class="button" href="index.html">Back to site</a>
@@ -395,7 +379,7 @@
     <section class="admin-shell" aria-labelledby="admin-title">
       <div>
         <h1 id="admin-title">
-          <img class="admin-title-image" src="assets/admin-title.png" alt="Admin" decoding="async">
+          <img class="admin-title-image" src="assets/web/admin-title.webp" alt="Admin" decoding="async">
         </h1>
         <p class="intro">Log in with Discord to manage Marshy Zappy Zaps, location privacy, pictures, approvals, and game scores.</p>
       </div>
@@ -673,7 +657,7 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="assets/supabase-2.110.7.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
     const SUPABASE_KEY = "sb_publishable_anROZEas9WH0SKrywRbG9Q_1zywb3ia";

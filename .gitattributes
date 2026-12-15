@@ -1,0 +1,2 @@
+# Keep the vendored client byte-identical to its integrity hash.
+assets/supabase-2.110.7.min.js -text

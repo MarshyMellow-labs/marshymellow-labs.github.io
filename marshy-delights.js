@@ -4,7 +4,7 @@
   const pages = [
     { id: "index", label: "Home", href: "index.html", spot: "#about .about-copy" },
     { id: "approved", label: "Approved", href: "approved.html", spot: ".approved-panel" },
-    { id: "headset", label: "Headset", href: "headset.html", spot: ".tracking-copy" },
+    { id: "headset", label: "Headset", href: "headset.html", spot: ".tracking-layout > div" },
     { id: "games", label: "Games", href: "games.html", spot: ".games-heading" },
     { id: "control-marshy", label: "Marshy Zappy Zaps", href: "control-marshy.html", spot: "main" },
     { id: "donate", label: "Pay Tribute", href: "donate.html", spot: ".tribute-benefits" },
@@ -71,12 +71,6 @@
     catch { persistent = false; }
     found = normalize([...found, ...readJourney(window.location.href)]);
     if (found.length) persistent = savedState.setItem(key, JSON.stringify(found));
-    if (!page) {
-      document.querySelectorAll(".site-header a[href]").forEach(link => {
-        link.href = journeyLink(link.getAttribute("href"), window.location.href, found);
-      });
-      return;
-    }
     const companion = document.createElement("aside");
     companion.className = "marshy-companion";
     companion.setAttribute("aria-label", "Find the Marshys");
@@ -118,13 +112,14 @@
       companion.querySelector(".hunt-progress").value = found.length;
       companion.querySelector(".hunt-reward").hidden = found.length !== pages.length;
       if (found.length === pages.length) {
-        companion.querySelector(".hunt-reward-image").src = "assets/hunt-reward-rainbow.png";
+        companion.querySelector(".hunt-reward-image").src = "assets/web/hunt-reward-rainbow.webp";
       }
       companion.querySelector(".hunt-storage").textContent = persistent
         ? "Your finds are saved on this device."
         : "Your finds travel with the page links. Bookmark this page to keep your progress.";
       companion.querySelector(".mascot-caption").textContent = found.length === pages.length ? "all found! ♡" : found.length ? `${found.length} / ${pages.length}` : "psst…";
       hiddenSnack.disabled = found.includes(pageId);
+      companion.dataset.found = String(found.length);
       hiddenSnack.classList.toggle("is-collected", hiddenSnack.disabled);
       hiddenSnack.title = hiddenSnack.disabled ? "Already found!" : "A tiny Marshy?";
       list.replaceChildren();
@@ -139,17 +134,26 @@
       // Also carry progress in same-site links: some embedded previews discard
       // otherwise successful storage writes when navigating to another document.
       document.querySelectorAll("a[href]").forEach(link => {
-        link.href = journeyLink(link.getAttribute("href"), window.location.href, found);
+        const original = link.getAttribute("href");
+        if (!original.startsWith("#")) link.href = journeyLink(original, window.location.href, found);
       });
       if (found.length) {
         try { window.history.replaceState(window.history.state, "", journeyLink(window.location.href, window.location.href, found)); }
         catch { /* The decorated page links still retain progress. */ }
       }
     }
-    toggle.addEventListener("click", () => setOpen(panel.hidden));
+    companion.celebrate = reactions.celebrate;
+    toggle.addEventListener("click", () => {
+      setOpen(panel.hidden);
+      if (!panel.hidden) companion.querySelector(".hunt-close").focus({preventScroll:true});
+    });
     companion.querySelector(".hunt-close").addEventListener("click", () => { setOpen(false); toggle.focus(); });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && !panel.hidden) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener("click", event => {
+      if (!panel.hidden && !companion.contains(event.target) && event.target !== hiddenSnack &&
+          !hiddenSnack.contains(event.target) && !event.target.closest(".passport")) setOpen(false);
     });
     hiddenSnack.addEventListener("click", () => {
       try {

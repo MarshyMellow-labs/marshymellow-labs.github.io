@@ -56,9 +56,9 @@ const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
 
     const artwork = {};
     for (const [name, source] of Object.entries({
-      exit: "assets/dungeon-exit.png", snack: "assets/dungeon-snack.png",
-      drink: "assets/dungeon-drink.png", blob: "assets/dungeon-blob.png",
-      marshy: "assets/codex-marshy-pet.webp"
+      exit: "assets/web/dungeon-exit.webp", snack: "assets/web/dungeon-snack.webp",
+      drink: "assets/web/dungeon-drink.webp", blob: "assets/web/dungeon-blob.webp",
+      marshy: "assets/web/pet-idle.webp"
     })) {
       const image = new Image();
       image.onload = () => { if (walls && player) draw(); };

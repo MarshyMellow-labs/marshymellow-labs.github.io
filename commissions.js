@@ -3,6 +3,41 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 const formatPrice = (amount) => currency.format(amount);
 const byId = (id) => document.getElementById(id);
 
+// Use local storage only. Briefs and private links must never enter cookies or page URLs.
+function draftStore(name, version, reset) {
+  const key = 'marshymellow.draft.' + name;
+  const status = byId(name + '-draft-status');
+  const unavailable = () => { status.textContent = 'Saving is unavailable. Keep this tab open.'; };
+  function clear() {
+    try { localStorage.removeItem(key); }
+    catch { unavailable(); }
+  }
+  byId(name + '-clear').addEventListener('click', () => {
+    if (!confirm('Clear this draft and start again?')) return;
+    status.textContent = 'Draft cleared on this device.';
+    clear();
+    reset();
+  });
+  return {
+    load() {
+      try {
+        const draft = JSON.parse(localStorage.getItem(key));
+        if (!draft) return null;
+        if (draft.version !== version || !(draft.expires > Date.now())) { clear(); return null; }
+        status.textContent = 'Draft restored from this device.';
+        return draft.data;
+      } catch { unavailable(); return null; }
+    },
+    save(data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({version, data, expires: Date.now() + 7 * 86400000}));
+        status.textContent = 'Draft saved here for 7 days.';
+      } catch { unavailable(); }
+    },
+    clear,
+  };
+}
+
 function isBoothListing(value) {
   try {
     const { protocol, hostname, pathname } = new URL(value);
@@ -182,12 +217,33 @@ function isBoothListing(value) {
   }
 
   renderOptions();
+  const fields = Array.from(form.querySelectorAll('input,textarea')).filter(el => el.id && !['agree','message'].includes(el.id));
+  const serviceDraft = draftStore('services', 1, () => {
+    form.reset();
+    for (const field of fields) {
+      if (field.type === 'number') field.value = '1';
+      field.setCustomValidity('');
+    }
+    handoff.hidden = true;
+    message.value = '';
+    serviceError.hidden = true;
+    update();
+  });
+  const restored = serviceDraft.load();
+  for (const field of fields) {
+    const value = restored?.[field.id];
+    if (field.type === 'checkbox') field.checked = value === true;
+    else if (typeof value === 'string') field.value = value;
+  }
+  byId('agree').checked = false;
   byId('minimum-service-note').textContent = `Requests must reach a ${formatPrice(minimum)} minimum to be accepted.`;
   byId('services-discord').textContent = discordUsername;
   byId('discord-contact').textContent = `Paste the request in a DM to ${discordUsername} and attach any reference pictures there.`;
   update();
 
   form.addEventListener('input', ({ target }) => {
+    if (target.id !== 'agree') serviceDraft.save(Object.fromEntries(fields.map(field =>
+      [field.id, field.type === 'checkbox' ? field.checked : field.value])));
     target.setCustomValidity('');
     if (target === attach) references.setCustomValidity('');
     handoff.hidden = true;
@@ -224,6 +280,8 @@ function isBoothListing(value) {
     const didCopy = await copyRequest(text);
     if (handoff.hidden || message.value !== text) return;
     if (didCopy) {
+      serviceDraft.clear();
+      byId('services-draft-status').textContent = 'Copied. Local draft removed.';
       byId('message-details').open = false;
       byId('copy-status').textContent = 'Request copied. Paste it into Discord.';
       handoff.querySelector('.discord-button').focus({ preventScroll: true });

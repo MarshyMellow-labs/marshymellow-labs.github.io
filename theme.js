@@ -5,6 +5,14 @@
     .replace(/\.html$/i, "") || "index";
   const savedState = window.MarshyStorage;
 
+  if (pageName === "scrapbook") {
+    const target = new URL("index.html#pictures", window.location.href);
+    const photo = new URLSearchParams(window.location.search).get("photo");
+    if (photo) target.searchParams.set("photo", photo);
+    window.location.replace(target.href);
+    return;
+  }
+
   if (pageName === "snake" || pageName === "dungeon") {
     window.location.replace("games.html#" + pageName);
     return;
@@ -94,7 +102,7 @@
   function synchronizeNavigation(nav) {
     const destinations = [
       ["index.html#about", "About"], ["index.html#pictures", "Pictures"],
-      ["index.html#tos", "Marshys TOS"], ["approved.html", "Approved"],
+      ["index.html#tos", "Marshy’s TOS"], ["approved.html", "Approved"],
       ["headset.html", "Headset"], ["games.html", "Games"],
       ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"],
       ["donate.html", "Pay Tribute"], ["commissions.html", "Commissions"]
@@ -144,6 +152,14 @@
     lines.className = "nav-menu-toggle-lines";
     lines.setAttribute("aria-hidden", "true");
     button.append(lines);
+    const shortcuts = document.createElement("div");
+    shortcuts.className = "nav-shortcuts";
+    for (const href of ["projects.html", "games.html", "commissions.html"]) {
+      const link = Array.from(nav.querySelectorAll("a")).find(a => new URL(a.href).pathname.endsWith("/" + href));
+      if (link) shortcuts.append(link.cloneNode(true));
+    }
+    button.append(document.createTextNode("Menu"));
+    header.insertBefore(shortcuts, nav);
     header.insertBefore(button, nav);
     root.classList.add("nav-enhanced");
 
@@ -170,13 +186,13 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && nav.dataset.open === "true") {
         setMenu(false);
         button.focus();
       }
     });
 
-    window.matchMedia("(min-width: 1601px)").addEventListener("change", function (event) {
+    window.matchMedia("(min-width: 1920px)").addEventListener("change", function (event) {
       if (event.matches) {
         setMenu(false);
       }
@@ -235,8 +251,11 @@
         return;
       }
 
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 9000);
       try {
         const response = await fetch(heartEndpoint, {
+          signal: controller.signal,
           method: "POST",
           headers: requestHeaders,
           body: JSON.stringify({ control_session_id: null })
@@ -262,16 +281,20 @@
         indicator.dataset.live = "false";
         indicator.setAttribute("aria-label", "Marshy's heart rate is unavailable");
         indicator.title = "Heart rate unavailable";
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
 
     function renderLocation(status) {
       const state = typeof status?.state === "string" ? status.state : "unknown";
-      const world = typeof status?.world_name === "string" ? status.world_name.trim() : "";
       const reportedCount = status?.player_count;
       const playerCount = Number.isInteger(reportedCount) && reportedCount >= 0
         ? reportedCount
         : null;
+      // Fail closed even if an older status endpoint still returns the name.
+      const canNameWorld = (state === "public" || state === "private") && playerCount >= 2;
+      const world = canNameWorld && typeof status?.world_name === "string" ? status.world_name.trim() : "";
       const showCount = (state === "public" || (state === "private" && Boolean(world))) && playerCount !== null;
       const labels = {
         public: world || "In VRChat",
@@ -304,6 +327,7 @@
       }
 
       location.dataset.state = state;
+      if (document.documentElement) document.documentElement.dataset.vr = state;
       locationLabel.textContent = label;
       locationCount.hidden = !showCount;
       locationCount.textContent = showCount ? String(playerCount) : "";
@@ -340,7 +364,7 @@
         }
 
         const data = await response.json();
-        renderLocation(Array.isArray(data) ? data[0] || null : data);
+        if (!document.hidden) renderLocation(Array.isArray(data) ? data[0] || null : data);
       } catch (error) {
         renderLocation(null);
       } finally {
@@ -348,14 +372,33 @@
       }
     }
 
-    refreshHeartRate();
-    refreshLocation();
-    window.setInterval(refreshHeartRate, 5000);
-    window.setInterval(refreshLocation, 30000);
-    document.addEventListener("visibilitychange", function () {
-      refreshHeartRate();
-      refreshLocation();
+    // Schedule after each response, so slow networks never pile up requests.
+    function poll(refresh, interval) {
+      let timer;
+      let busy = false;
+      async function tick() {
+        clearTimeout(timer);
+        if (busy || document.hidden) return;
+        busy = true;
+        try { await refresh(); }
+        finally {
+          busy = false;
+          if (!document.hidden) timer = window.setTimeout(tick, interval());
+        }
+      }
+      document.addEventListener("visibilitychange", tick);
+      window.addEventListener("online", tick);
+      window.addEventListener("pageshow", event => { if (event.persisted) tick(); });
+      tick();
+    }
+    // Do not restore an old map name when returning from another tab or history.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) renderLocation(null);
     });
+    window.addEventListener("pagehide", () => renderLocation(null));
+    poll(refreshLocation, () => location.dataset.state === "offline" ? 90000 : 30000);
+    poll(refreshHeartRate, () => indicator.dataset.live === "true" ? 5000 :
+      location.dataset.state === "offline" ? 60000 : 20000);
   }
 
   function installScrollMotion() {

@@ -4,44 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js 'sha256-HjEvAKtG2WppP0TvbU/RYjGBxXm4ivTrw/4vp7kXAFg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-HjEvAKtG2WppP0TvbU/RYjGBxXm4ivTrw/4vp7kXAFg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
-  <title>marshymellow approved list</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <!-- Sharing -->
+  <meta name="description" content="Check the names on Marshy’s TOS list and find your place in the paperwork.">
+  <meta name="theme-color" content="#f8d583">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/approved.html">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="MarshyMellow Approved">
+  <meta property="og:description" content="Check the names on Marshy’s TOS list and find your place in the paperwork.">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/approved.html">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/approved.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MarshyMellow Approved">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
+  <title>MarshyMellow Approved</title>
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
   <style>
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Regular.ttf") format("truetype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Medium.ttf") format("truetype");
-      font-weight: 600;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Semibold.ttf") format("truetype");
-      font-weight: 800;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Bold.ttf") format("truetype");
-      font-weight: 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
       color-scheme: light;
       --ink: #372840;
@@ -286,21 +271,22 @@
     }
   </style>
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
+  <script defer src="passport.js?v=20261215-1"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html" aria-current="page">Approved</a>
       <a href="headset.html">Headset</a>
       <a href="games.html">Games</a>
@@ -314,7 +300,7 @@
   <main>
     <section class="approved-shell" aria-labelledby="approved-title">
       <h1 id="approved-title">
-        <img class="approved-title-image" src="assets/approved-title.png" alt="Approved the TOS" decoding="async">
+        <img class="approved-title-image" src="assets/web/approved-title.webp" alt="Approved the TOS" decoding="async">
       </h1>
       <p class="intro">Names appear here after someone submits the approval form on the marshymellow TOS page.</p>
 
@@ -338,7 +324,7 @@
     <a href="donate.html">Pay Tribute</a>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="assets/supabase-2.110.7.min.js" integrity="sha384-BmlQlKlDvXvKoxkn5OQuUo/aJQCTXeB+Kls6EccBmG4Kf8AXvp89RtO9MtPxP/r5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     const SUPABASE_URL = "https://hnqrptrfxxtuxhawyvge.supabase.co";
     const SUPABASE_KEY = "sb_publishable_anROZEas9WH0SKrywRbG9Q_1zywb3ia";

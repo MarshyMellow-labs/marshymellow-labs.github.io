@@ -4,30 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/dist/umd/supabase.min.js; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
-  <title>Projects · MarshyMellow</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <!-- Sharing -->
+  <meta name="description" content="Explore Marshy’s House 2026, from the cosy video room to the lighthouse and the night sky.">
+  <meta name="theme-color" content="#b297fc">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/projects.html">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="MarshyMellow Projects">
+  <meta property="og:description" content="Explore Marshy’s House 2026, from the cosy video room to the lighthouse and the night sky.">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/projects.html">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/projects.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MarshyMellow Projects">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
+  <title>MarshyMellow Projects</title>
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preconnect" href="https://hnqrptrfxxtuxhawyvge.supabase.co" crossorigin>
-  <link rel="stylesheet" href="games.css?v=20260720-2">
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
+  <link rel="stylesheet" href="games.css?v=20261215-1">
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="marshy-delights.css?v=20261023-1">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
   <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
   <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
+  <script defer src="passport.js?v=20261215-1"></script>
+  <script src="worlds.js?v=20261215-1" defer></script>
 </head>
 <body class="projects-page">
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img class="brand-logo" src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
+      <img class="brand-logo" src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async" data-fallback-action="hide-show-next">
       <span class="brand-text">marshymellow</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html">Approved</a>
       <a href="headset.html">Headset</a>
       <a href="games.html">Games</a>
@@ -40,26 +59,53 @@
 
   <main class="projects-shell">
     <p class="eyebrow">Marshy's workbench</p>
-    <h1><img class="projects-title-art" src="assets/projects-title.png" alt="Little projects. Big Marshy energy." width="1728" height="910" fetchpriority="high"></h1>
+    <h1><img class="projects-title-art" src="assets/web/projects-title.webp" alt="Little projects. Big Marshy energy." width="1728" height="910" fetchpriority="high"></h1>
     <p class="projects-intro">A home for the things I'm making, from VRChat worlds to little experiments. Come explore.</p>
-    <section class="projects-shelf projects-world" aria-labelledby="marshy-house-title">
+    <section class="projects-shelf projects-world" id="house" aria-labelledby="marshy-house-title">
       <div>
         <span class="projects-pill">VRChat world · 2026</span>
         <h2 id="marshy-house-title">Marshy's House 2026</h2>
         <p>A cosy coastal home made for VRChat. Hang out with friends, enjoy the video player and games, or explore the astronomical clock, star map and lighthouse.</p>
         <a class="button" href="https://vrchat.com/home/launch?worldId=wrld_d85e7a8a-6a30-467b-89fc-55c5dc66be24" target="_blank" rel="noopener noreferrer" aria-label="Join Marshy's House 2026 in VRChat (opens in a new tab)">Join in VRChat</a>
       </div>
-      <img class="projects-world-preview" src="assets/marshy-house-2026.png" alt="Marshy's coastal house lit with warm fairy lights beneath a starry purple sky" width="800" height="600" loading="lazy" decoding="async">
+      <img class="projects-world-preview" src="assets/web/marshy-house-2026.webp" alt="Marshy's coastal house lit with warm fairy lights beneath a starry purple sky" width="800" height="600" loading="lazy" decoding="async">
     </section>
-    <section class="projects-shelf projects-world" aria-labelledby="marshys-unity-remake-title">
+    <section class="projects-shelf projects-world" id="remake" aria-labelledby="marshys-unity-remake-title">
       <div>
         <span class="projects-pill">VRChat world · 2026</span>
         <h2 id="marshys-unity-remake-title">Marshys Unity 6 2024 remake</h2>
         <p>A cosy VRChat home with a video player, rebuilt in Unity 6.</p>
         <a class="button" href="https://vrchat.com/home/world/wrld_370b871f-4909-432d-b0e0-0712d54eecba" target="_blank" rel="noopener noreferrer" aria-label="View Marshys Unity 6 2024 remake on VRChat (opens in a new tab)">View on VRChat</a>
       </div>
-      <img class="projects-world-preview" src="assets/marshys-unity-6-2024-remake.png" alt="" width="800" height="600" loading="lazy" decoding="async">
+      <img class="projects-world-preview" src="assets/web/marshys-unity-6-2024-remake.webp" alt="A framed portrait of Marshy with a glowing star, lit by candles" width="800" height="600" loading="lazy" decoding="async">
     </section>
+    <section class="milestones" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Marshy through time</h2>
+      <div class="timeline-tabs" aria-label="Filter milestones" role="group">
+        <button aria-pressed="true" data-show="all">All</button>
+        <button aria-pressed="false" data-show="world">Worlds</button>
+        <button aria-pressed="false" data-show="site">Website</button>
+        <button aria-pressed="false" data-show="avatar">Avatar</button>
+      </div>
+      <ol>
+        <li data-type="site"><time datetime="2026-06-14">14 June 2026</time><a href="index.html">The first version of my corner of the internet</a></li>
+        <li data-type="site"><time datetime="2026-09-06">6 September 2026</time><a href="index.html#pictures">The scrapbook and seven hidden Marshys arrive</a></li>
+        <li data-type="world"><time datetime="2026-10-23">23 October 2026</time><a href="#house">Marshy’s House 2026 joins the workbench</a></li>
+        <li data-type="site"><time datetime="2026-11-25">25 November 2026</time><a href="games.html#space-bullet-hell">Space Bullet Hell lands in the arcade</a></li>
+        <li data-type="avatar"><time datetime="2026-12-05">5 December 2026</time><a href="assets/web/marshy-star-portrait.webp">My avatar gets a new homepage portrait with a glowing star</a></li>
+        <li data-type="world"><time datetime="2026-12-05">5 December 2026</time><a href="#remake">The Unity 6 remake joins my world collection</a></li>
+        <li data-type="site"><time datetime="2026-12-05">5 December 2026</time><a href="commissions.html">The avatar commission builder goes live</a></li>
+      </ol>
+    </section>
+    <dialog class="world-dialog" aria-labelledby="tour-title">
+      <div class="pass-top"><strong id="tour-title"></strong><button class="tour-close" aria-label="Close tour">×</button></div>
+      <div class="world-frame"><img id="tour-photo" alt=""><div id="tour-spots"></div></div>
+      <div class="tour-details">
+        <h3 id="tour-feature"></h3><p aria-live="polite" id="tour-caption"></p>
+        <button id="tour-next">Next stop →</button>
+        <p id="tour-history"></p><a id="tour-visit" target="_blank" rel="noopener noreferrer">Visit in VRChat ↗</a>
+      </div>
+    </dialog>
     <div class="flight-pickup"><button type="button" data-flight-pickup="wingman-beacon" data-kind="wingman" aria-label="Collect wingman beacon" aria-pressed="false" hidden><span aria-hidden="true"></span></button><p role="status" hidden></p></div>
     <div class="projects-note"><p>More little projects are on the way. Have a look around—something sweet might be hiding nearby.</p></div>
     <a class="button" href="index.html">Back to Marshy's corner</a>

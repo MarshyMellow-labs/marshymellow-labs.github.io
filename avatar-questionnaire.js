@@ -322,6 +322,35 @@
     inputs.push({ field, input });
   }
 
+  const draft = draftStore('avatar', referenceVersion, () => {
+    for (const key of Object.keys(answers)) delete answers[key];
+    position = 0;
+    completion = null;
+    byId('avatar-agree').checked = false;
+    showQuestion();
+  });
+
+  function refreshEstimate() {
+    const data = collectAnswers(answers);
+    const label = byId('running-estimate');
+    if (!data.performance || (data.performance === 'yes' && !data.requirement)) {
+      label.textContent = 'Choose a base to start your estimate.';
+      return;
+    }
+    if (inputs.some(({input}) => input.type === 'number' && input.value && !input.validity.valid)) {
+      label.textContent = 'Enter a valid quantity to update your estimate.';
+      return;
+    }
+    const quote = estimate(data);
+    label.textContent = quote.amount === null ? 'Custom quote on Discord' :
+      'Estimate so far · ' + quoteAmount(quote.amount) + ' USD' + (data.custom === 'yes' ? ' + custom assets' : '');
+  }
+
+  function saveProgress() {
+    draft.save({position, answers: collectAnswers(answers)});
+    refreshEstimate();
+  }
+
   function showQuestion(focusHeading = true) {
     const path = activeSteps(answers);
     const step = path[position];
@@ -349,6 +378,8 @@
     byId('avatar-progress').value = position + 1;
     byId('avatar-next').hidden = inputs.length === 0;
     byId('avatar-next').textContent = position + 1 === path.length ? 'See my estimate' : 'Continue';
+    if (focusHeading && Object.keys(answers).length) saveProgress();
+    else refreshEstimate();
     if (focusHeading) legend.focus();
   }
 
@@ -471,6 +502,7 @@
   function showResult() {
     const data = collectAnswers(answers);
     if (!completion || JSON.stringify(data) !== JSON.stringify(completion.data)) completion = { data, ...referenceFor(data) };
+    byId('avatar-agree').checked = false;
     const quote = estimate(data);
     const isManual = quote.amount === null;
     byId('avatar-amount').textContent = isManual ? 'Contact Marshy' : `${quoteAmount(quote.amount)} USD`;
@@ -580,6 +612,7 @@
     const next = target.value.trim();
     answers[target.name] = target.type === 'number' && next && target.validity.valid ? String(target.valueAsNumber) : next;
     target.setCustomValidity('');
+    saveProgress();
   });
   avatarForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -642,11 +675,17 @@
     const status = byId('avatar-copy-status');
     if (text.length > discordCopyLimit) {
       downloadRequest(text);
+      draft.clear();
+      byId('avatar-draft-status').textContent = 'Local draft removed.';
       status.textContent = `Attach ${completion.id}.txt in your DM to ${discordUsername}.`;
       return;
     }
     const copied = await copyAvatarText(text, byId('avatar-copy'));
     if (copied === null) return;
+    if (copied) {
+      draft.clear();
+      byId('avatar-draft-status').textContent = 'Local draft removed.';
+    }
     status.textContent = copied ? `Request copied. Paste it in a DM to ${discordUsername}.`
       : `Copy the message below, then paste it in a DM to ${discordUsername}.`;
   });
@@ -745,6 +784,24 @@
   document.querySelector('a[href="#avatar-terms"]').addEventListener('click', () => { byId('avatar-terms').open = true; });
   document.querySelector('a[href="#reference-reader"]').addEventListener('click', () => { reader.open = true; });
   window.addEventListener('hashchange', followHash);
+  const previous = draft.load();
+  if (previous?.answers && Number.isInteger(previous.position)) {
+    // Restore only recognised fields along the saved branch. Never auto-submit a reference.
+    const data = collectAnswers(previous.answers);
+    for (const step of activeSteps(data)) {
+      for (const field of visibleFields(step, data)) {
+        const value = data[field.key];
+        if (typeof value !== 'string' || value.length > (field.max || 3000)) continue;
+        if (field.options && !Object.hasOwn(field.options, value)) continue;
+        answers[field.key] = value;
+      }
+    }
+    const path = activeSteps(answers);
+    position = Math.max(0, Math.min(previous.position, path.length - 1));
+    for (let i = 0; i < position; i++) {
+      if (visibleFields(path[i], answers).some(f => !f.optional && !answers[f.key])) position = i;
+    }
+  }
   showQuestion(false);
   followHash();
 })();

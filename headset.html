@@ -4,36 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-Lmewpv6bv4xQq5IkGYJPqGW0t+y6KO6J7UyDjp3ZFQ0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-Lmewpv6bv4xQq5IkGYJPqGW0t+y6KO6J7UyDjp3ZFQ0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
-  <title>Marshy Valve Index</title>
-  <link rel="icon" href="assets/marshy-logo.png">
+  <!-- Sharing -->
+  <meta name="description" content="Take a closer look at my Valve Index eye and face tracking setup.">
+  <meta name="theme-color" content="#78e4df">
+  <link rel="canonical" href="https://marshymellow-labs.github.io/headset.html">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="assets/web/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MarshyMellow">
+  <meta property="og:title" content="Marshy’s Valve Index">
+  <meta property="og:description" content="Take a closer look at my Valve Index eye and face tracking setup.">
+  <meta property="og:url" content="https://marshymellow-labs.github.io/headset.html">
+  <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/headset.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Marshy’s Valve Index">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /Sharing -->
+  <title>Marshy’s Valve Index</title>
+  <link rel="icon" href="assets/web/icon-64.png">
   <link rel="preload" as="image" href="assets/marshy-index-hero.jpg" fetchpriority="high">
   <style>
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Regular.ttf") format("truetype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Semibold.ttf") format("truetype");
-      font-weight: 800;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: "gg sans";
-      src: url("assets/fonts/gg%20sans%20Bold.ttf") format("truetype");
-      font-weight: 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
     :root {
       color-scheme: light;
       --ink: #372840;
@@ -583,23 +576,24 @@
     }
   </style>
   <script src="site-state.js?v=20260905-1"></script>
-  <script src="theme.js?v=20261205-3"></script>
-  <link rel="stylesheet" href="theme.css?v=20260905-11">
-  <link rel="stylesheet" href="marshy-delights.css?v=20260905-14">
+  <script src="theme.js?v=20261215-1"></script>
+  <link rel="stylesheet" href="theme.css?v=20261215-1">
+  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
   <link rel="stylesheet" href="headset-refresh.css?v=20260905-1">
-  <script src="marshy-delights.js?v=20260905-15" defer></script>
+  <script src="marshy-delights.js?v=20261215-1" defer></script>
   <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
   <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
+  <script defer src="passport.js?v=20261215-1"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="MarshyMellow home">
-      <img src="assets/marshy-logo.png" alt="MarshyMellow" decoding="async">
+      <img src="assets/web/marshy-logo.webp" alt="MarshyMellow" decoding="async">
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#about">About</a>
       <a href="index.html#pictures">Pictures</a>
-      <a href="index.html#tos">Marshys TOS</a>
+      <a href="index.html#tos">Marshy’s TOS</a>
       <a href="approved.html">Approved</a>
       <a href="headset.html" aria-current="page">Headset</a>
       <a href="games.html">Games</a>
@@ -615,7 +609,7 @@
       <div class="hero-copy">
         <p class="eyebrow">MARSHY BUILT FACE AND EYE TRACKING DEVICE</p>
         <h1 class="sr-only" id="page-title">Marshy's Valve Index</h1>
-        <img class="headset-title-banner" src="assets/marshy-valve-index-title.png" alt="Marshy's Valve Index" decoding="async">
+        <img class="headset-title-banner" src="assets/web/marshy-valve-index-title.webp" alt="Marshy's Valve Index" decoding="async">
         <p>Marshys headset has been described as an IED but it is in fact a heavily modified Valve index with eye and face tracking.</p>
         <a class="hero-link" href="#details">Inspect the build</a>
       </div>
