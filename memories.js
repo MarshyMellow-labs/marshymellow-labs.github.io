@@ -89,19 +89,27 @@ function createMemories({capture, open, redraw}) {
   }
   let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const toggle = el("feature-toggle");
+  const strip = el("memory-strip");
+  function advance() {
+    if (photos.length > 1) present(photos[(photos.indexOf(feature) + 1) % photos.length]);
+  }
   function schedule() {
     clearInterval(rotation);
     toggle.textContent = paused ? "Play" : "Pause";
     toggle.hidden = photos.length < 2;
     if (paused || toggle.hidden) return;
     rotation = setInterval(() => {
-      const strip = el("memory-strip");
-      if (document.hidden || el("image-viewer").open || strip.matches(":hover,:focus-within")) return;
+      // Play and the photo retain focus after interaction. Neither should stop the timer.
+      if (document.hidden || el("image-viewer").open) return;
       const box = strip.getBoundingClientRect();
-      if (box.bottom > 0 && box.top < innerHeight) present(photos[(photos.indexOf(feature)+1) % photos.length]);
-    }, 12000);
+      if (box.bottom > 0 && box.top < innerHeight) advance();
+    }, 6000);
   }
-  toggle.onclick = () => { paused = !paused; schedule(); };
+  toggle.onclick = () => {
+    paused = !paused;
+    if (!paused) advance();
+    schedule();
+  };
   el("featured-picture").onclick = () => open(feature, el("featured-picture"));
   el("featured-preview").onerror = () => {
     const preview = el("featured-preview");
@@ -133,8 +141,10 @@ function createMemories({capture, open, redraw}) {
       timeline.append(button);
     }
     timeline.hidden = periods.size < 2;
-    el("memory-strip").hidden = !photos.length;
-    if (photos.length) present(photos.find(anniversary) || photos[new Date().getDate() % photos.length]);
+    strip.hidden = !photos.length;
+    const previous = photos.find(photo => photo.image_path === feature?.image_path);
+    if (photos.length) present(previous || photos.find(anniversary) || photos[new Date().getDate() % photos.length]);
+    else feature = null;
     schedule();
   }
   function toggleIn(list) {

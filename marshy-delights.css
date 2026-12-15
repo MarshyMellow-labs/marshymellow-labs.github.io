@@ -114,8 +114,15 @@ html[data-theme="dark"] .gallery[data-view="scrapbook"] .picture-card:focus-with
   max-width:100%; min-width:0; padding:9px 14px; min-height:44px; font:inherit; color:var(--ink);
   background:var(--paper); border:1px solid var(--line); border-radius:16px; cursor:pointer
 }
-#memory-timeline { flex-wrap:nowrap; overflow-x:auto; padding:6px 3px 12px; scrollbar-width:thin }
-#memory-timeline button { white-space:nowrap; font-size:.92rem; border-radius:30px }
+#memory-timeline { padding:6px 3px 12px; gap:10px }
+#memory-timeline button { flex:none; white-space:nowrap; font-size:.92rem; border-radius:30px }
+@media (min-width:601px) {
+  #memory-timeline { justify-content:center }
+  #memory-timeline button { flex-basis:calc((100% - 40px) / 5); min-width:max-content }
+}
+@media (max-width:600px) {
+  #memory-timeline { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin }
+}
 #memory-timeline button[aria-pressed=true], .memory-actions button[aria-pressed=true] { box-shadow:inset 0 -4px var(--berry) }
 .memory-strip { position:relative; margin-bottom:28px }
 #featured-picture { display:flex; align-items:center; gap:clamp(14px,3vw,32px); overflow:hidden; text-align:left; width:100%; padding:0 84px 0 0; border-radius:24px }
