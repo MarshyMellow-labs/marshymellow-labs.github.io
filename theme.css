@@ -1026,3 +1026,55 @@ html[data-colour]:not([data-colour=classic])[data-theme] :is(.site-header,.hero,
 }
 html[data-colour]:not([data-colour=classic])[data-theme] body { background:linear-gradient(145deg,var(--tint),var(--paper,#fff) 62%,var(--tint)) !important }
 html[data-colour]:not([data-colour=classic])[data-theme] :is(.hero-actions .button.primary,.nav-shortcuts a:last-child,.site-header .nav-links a[aria-current]) { background:var(--tone) !important; color:#27203b !important }
+
+/* BOOTH shop */
+html[data-theme] .site-header .nav-links a[target="_blank"] {
+  background: #ffa9d1 !important;
+  border-color: #ff88bd !important;
+  color: #372840 !important;
+}
+html[data-theme] .site-header .nav-links a[target="_blank"]:is(:hover, :focus-visible) {
+  background: #ffdaec !important;
+}
+.site-header :is(.nav-links, .nav-shortcuts) a[target="_blank"]::after {
+  content: "↗";
+  margin-left: .35em;
+}
+.booth-feature, .booth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 46px;
+  padding: .7rem 1.1rem;
+  border: 1px solid #ff88bd;
+  border-radius: 30px;
+  color: #372840;
+  background: #ffbfdb;
+  text-decoration: none;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.booth-feature {
+  display: flex;
+  margin-top: 22px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  gap: 16px;
+  font-size: .96rem;
+  font-weight: 500;
+  background: linear-gradient(110deg, #ffb4d6, #ffdaec 60%, #e1deff);
+  box-shadow: 0 6px 16px #ff79b51c;
+}
+.booth-feature svg { flex: none; color: #9a205e; }
+.booth-feature strong { display: block; font-size: 1.24rem; font-weight: 900; }
+.booth-feature span:last-child { margin-left: auto; font-size: 1.65rem; }
+:is(.booth-feature, .booth-link):is(:hover, :focus-visible) {
+  background: #ffabd0;
+  color: #372840;
+  box-shadow: 0 5px 18px #ff79b555;
+}
+@media (max-width: 840px) {
+  .booth-feature { order: -2; margin: 0; gap: 10px; padding: 12px; font-size: .87rem; }
+  .booth-feature strong { font-size: 1.08rem; }
+  .booth-feature svg { width: 32px; }
+}

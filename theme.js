@@ -105,7 +105,8 @@
       ["index.html#tos", "Marshy’s TOS"], ["approved.html", "Approved"],
       ["headset.html", "Headset"], ["games.html", "Games"],
       ["control-marshy.html", "Marshy Zappy Zaps"], ["projects.html", "Projects"],
-      ["donate.html", "Pay Tribute"], ["commissions.html", "Commissions"]
+      ["donate.html", "Pay Tribute"], ["commissions.html", "Commissions"],
+      ["https://marshyfoxy.booth.pm/", "BOOTH"]
     ];
     function destinationKey(href) {
       const url = new URL(href, window.location.href);
@@ -123,6 +124,11 @@
       matches.forEach(duplicate => duplicate.remove());
       if (!link.getAttribute("href")) link.href = href;
       link.textContent = label;
+      if (href.startsWith("https://")) {
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+        link.setAttribute("aria-label", label + " (opens in a new tab)");
+      }
       if (!href.includes("#") && href === pageName + ".html") link.setAttribute("aria-current", "page");
       nav.append(link);
     });
@@ -158,6 +164,8 @@
       const link = Array.from(nav.querySelectorAll("a")).find(a => new URL(a.href).pathname.endsWith("/" + href));
       if (link) shortcuts.append(link.cloneNode(true));
     }
+    const shop = nav.querySelector('a[href="https://marshyfoxy.booth.pm/"]');
+    if (shop) shortcuts.append(shop.cloneNode(true));
     button.append(document.createTextNode("Menu"));
     header.insertBefore(shortcuts, nav);
     header.insertBefore(button, nav);

@@ -1,8 +1,8 @@
 // Network first. Only public, same-origin static resources qualify for offline use.
-const cacheName = "marshymellow-public-20261215-v3";
+const cacheName = "marshymellow-public-20261215-v4";
 const base = new URL(self.registration.scope);
-const shell = ["index.html","security.js","site-state.js?v=20260905-1","theme.js?v=20261215-1",
-  "theme.css?v=20261215-1","marshy-delights.css?v=20261215-2","marshy-delights.js?v=20261215-1",
+const shell = ["index.html","security.js","site-state.js?v=20260905-1","theme.js?v=20261215-2",
+  "theme.css?v=20261215-2","marshy-delights.css?v=20261215-2","marshy-delights.js?v=20261215-1",
   "assets/supabase-2.110.7.min.js","memories.js?v=20261215-2","home.js?v=20261215-1","passport.js?v=20261215-1",
   "assets/web/marshy-logo.webp","assets/web/pet-idle.webp","assets/web/star-small.webp","assets/web/marshy-star-portrait.webp"];
 const publicPages = new Set(["index.html","games.html","headset.html","projects.html","scrapbook.html"]);
