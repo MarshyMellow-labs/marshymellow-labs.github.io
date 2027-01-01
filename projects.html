@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://hnqrptrfxxtuxhawyvge.supabase.co wss://hnqrptrfxxtuxhawyvge.supabase.co; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
   <script src="security.js"></script>
   <!-- Sharing -->
-  <meta name="description" content="Explore Marshy’s House 2026, from the cosy video room to the lighthouse and the night sky.">
+  <meta name="description" content="Browse Midnight Stars, MellowPulse and Jam Paws on BOOTH, or step inside Marshy’s VRChat worlds.">
   <meta name="theme-color" content="#b297fc">
   <link rel="canonical" href="https://marshymellow-labs.github.io/projects.html">
   <link rel="manifest" href="site.webmanifest">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MarshyMellow">
   <meta property="og:title" content="MarshyMellow Projects">
-  <meta property="og:description" content="Explore Marshy’s House 2026, from the cosy video room to the lighthouse and the night sky.">
+  <meta property="og:description" content="Browse Midnight Stars, MellowPulse and Jam Paws on BOOTH, or step inside Marshy’s VRChat worlds.">
   <meta property="og:url" content="https://marshymellow-labs.github.io/projects.html">
   <meta property="og:image" content="https://marshymellow-labs.github.io/assets/cards/projects.jpg">
   <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="theme.css?v=20261215-2">
   <script src="site-state.js?v=20260905-1"></script>
   <script src="theme.js?v=20261215-2"></script>
-  <link rel="stylesheet" href="marshy-delights.css?v=20261215-1">
+  <link rel="stylesheet" href="marshy-delights.css?v=20270101-1">
   <script src="marshy-delights.js?v=20261215-1" defer></script>
   <link rel="stylesheet" href="assets/space-bullet-hell/pickups.css">
   <script type="module" src="assets/space-bullet-hell/pickups.js"></script>
@@ -61,8 +61,39 @@
   <main class="projects-shell">
     <p class="eyebrow">Marshy's workbench</p>
     <h1><img class="projects-title-art" src="assets/web/projects-title.webp" alt="Little projects. Big Marshy energy." width="1728" height="910" fetchpriority="high"></h1>
-    <p class="projects-intro">A home for the things I'm making, from VRChat worlds to little experiments. Come explore.</p>
-    <a class="booth-link" href="https://marshyfoxy.booth.pm/" target="_blank" rel="noopener noreferrer" aria-label="Visit my BOOTH shop (opens in a new tab)">Visit my BOOTH shop <span aria-hidden="true">↗</span></a>
+    <p class="projects-intro">Things I’ve made for VRChat, from outfits and interactive props to worlds you can visit with friends.</p>
+    <section class="booth-projects" id="booth" aria-labelledby="booth-title">
+      <div class="booth-heading">
+        <h2 id="booth-title">Made for BOOTH</h2>
+        <a class="booth-link" href="https://marshyfoxy.booth.pm/" target="_blank" rel="noopener noreferrer" aria-label="Visit my BOOTH shop (opens in a new tab)">Visit my BOOTH shop <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="booth-grid">
+        <a class="booth-project" id="midnight-stars" href="https://marshyfoxy.booth.pm/items/9582679" target="_blank" rel="noopener noreferrer" aria-label="View Midnight Stars on BOOTH (opens in a new tab)">
+          <img src="assets/web/booth-midnight-stars.webp" alt="Front and back of the black lace set with embroidered stars" width="800" height="800" decoding="async">
+          <div class="booth-copy">
+            <h3>Midnight Stars</h3>
+            <p>A starry lace camisole and matching briefs for 22 VRChat avatars. Choose from 10 solid colours and 10 gradients.</p>
+            <span class="booth-action">View on BOOTH <span aria-hidden="true">↗</span></span>
+          </div>
+        </a>
+        <a class="booth-project" id="mellowpulse" href="https://marshyfoxy.booth.pm/items/9495377" target="_blank" rel="noopener noreferrer" aria-label="Get MellowPulse free on BOOTH (opens in a new tab)">
+          <img src="assets/web/booth-mellowpulse.webp" alt="Pink heart with a white pulse line and blue sound waves" width="800" height="800" decoding="async">
+          <div class="booth-copy">
+            <h3>MellowPulse</h3>
+            <p>Give your avatar a heartbeat that friends can hear up close. Sync it with Pulsoid or try the built-in demo.</p>
+            <span class="booth-action">Free on BOOTH <span aria-hidden="true">↗</span></span>
+          </div>
+        </a>
+        <a class="booth-project" id="jam-paws" href="https://marshyfoxy.booth.pm/items/9492788" target="_blank" rel="noopener noreferrer" aria-label="Get Jam Paws free on BOOTH (opens in a new tab)">
+          <img src="assets/web/booth-jam-paws.webp" alt="A tray of golden paw cookies with pink icing and red jam centres" width="800" height="800" decoding="async">
+          <div class="booth-copy">
+            <h3>Jam Paws</h3>
+            <p>Share paw-shaped jam cookies with friends in your world. Take a bite or finish one off. The tray refills itself.</p>
+            <span class="booth-action">Free on BOOTH <span aria-hidden="true">↗</span></span>
+          </div>
+        </a>
+      </div>
+    </section>
     <section class="projects-shelf projects-world" id="house" aria-labelledby="marshy-house-title">
       <div>
         <span class="projects-pill">VRChat world · 2026</span>
